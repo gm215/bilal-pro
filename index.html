@@ -184,6 +184,11 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
       <input type="file" id="impFile" accept="application/json" style="display:none">
     </div>
     <div class="card">
+      <h3 style="margin:0 0 4px">تصحيح الزبائن القدام</h3>
+      <p class="muted">الزبائن اللي أضفتهم قبل هالتحديث ما إلهم فاتورة اشتراك، فرصيدهم غلط. هالزر بيضيف فاتورة اشتراك لكل زبون عنده مبلغ اشتراك وما إله أي فاتورة.</p>
+      <button class="primary" id="btnFixOld">إضافة فواتير الاشتراك للقدام</button>
+    </div>
+    <div class="card">
       <button class="danger" id="btnReset">مسح كل البيانات</button>
     </div>
   </section>
@@ -444,7 +449,11 @@ function saveCust(){
     Object.assign(cust(id), data);
   }else{
     newId = uid();
-    db.customers.push({id:newId, ...data, created:Date.now(), lastBilled:''});
+    const nc = {id:newId, ...data, created:Date.now(), lastBilled: data.subDate.slice(0,7)};
+    db.customers.push(nc);
+    if(nc.monthly > 0){
+      db.tx.push({id:uid(), cid:newId, type:'charge', amt:nc.monthly, date:nc.subDate, note:'اشتراك · ' + planText(nc), ts:Date.now()});
+    }
   }
   save();
   $('#mCust').classList.remove('open');
@@ -777,6 +786,20 @@ $('#btnReset').onclick = () => {
   renderAll();
   show('customers');
   toast('تم مسح البيانات');
+};
+
+$('#btnFixOld').onclick = () => {
+  const targets = db.customers.filter(c => c.monthly > 0 && !db.tx.some(t => t.cid === c.id && t.type === 'charge'));
+  if(!targets.length){ toast('ما في زبائن يحتاجوا تصحيح'); return; }
+  if(!confirm(`إضافة فاتورة اشتراك لـ ${targets.length} زبون؟`)) return;
+  targets.forEach(c => {
+    const d = c.subDate || today();
+    db.tx.push({id:uid(), cid:c.id, type:'charge', amt:c.monthly, date:d, note:'اشتراك · ' + planText(c), ts:Date.now()});
+    if(!c.lastBilled) c.lastBilled = d.slice(0,7);
+  });
+  save();
+  renderAll();
+  toast(`تم إضافة ${targets.length} فاتورة`);
 };
 
 $('#rMonth').value = thisMonth();
