@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1e40af">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>بلال برو - محاسبة الإنترنت</title>
 <style>
 :root{--bg:#f3f5fa;--card:#fff;--ink:#16202e;--muted:#6b7280;--brand:#1d4ed8;--brand2:#3b82f6;--red:#dc2626;--green:#15803d;--line:#e6e9f0;--wa:#25d366;--r:14px}
@@ -726,6 +730,15 @@ $('#btnReset').onclick = () => {
 $('#rMonth').value = thisMonth();
 renderAll();
 show('customers');
+
+/* ---------- التحديث التلقائي ---------- */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(!reloaded){ reloaded = true; location.reload(); }
+  });
+}
 </script>
 </body>
 </html>
