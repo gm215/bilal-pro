@@ -103,6 +103,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
       <div class="row" style="flex-wrap:nowrap">
         <input id="search" placeholder="🔍 ابحث بالاسم أو الرقم">
         <button class="primary" id="btnNewCust">+ زبون</button>
+        <button id="btnImport" title="استيراد من جهات الاتصال" style="white-space:nowrap">📇 من الجهات</button>
       </div>
       <div class="chips" id="chips"></div>
     </div>
@@ -736,6 +737,32 @@ $('#cSave').onclick = saveCust;
 
 /* ---------- اختيار من جهات الاتصال (أندرويد/Chrome فقط) ---------- */
 if(!('contacts' in navigator && 'ContactsManager' in window)) $('#cPick').classList.add('hidden');
+/* استيراد دفعة وحدة: تختار أكثر من شخص من جهات الاتصال، وينضافوا زبائن */
+if(!('contacts' in navigator && 'ContactsManager' in window)) $('#btnImport').classList.add('hidden');
+$('#btnImport').onclick = async () => {
+  try{
+    const res = await navigator.contacts.select(['name', 'tel'], {multiple: true});
+    if(!res || !res.length) return;
+    let added = 0, skipped = 0;
+    res.forEach(p => {
+      const name = (p.name && p.name[0]) ? String(p.name[0]).trim() : '';
+      const phone = (p.tel && p.tel[0]) ? String(p.tel[0]).replace(/[\s\-()]/g, '') : '';
+      const digits = waPhone(phone);
+      if(!name || (digits && db.customers.some(c => waPhone(c.phone) === digits))){ skipped++; return; }
+      db.customers.push({
+        id: uid(), name, phone, planType: 'gb', planQty: 0, gb: 0, monthly: 0,
+        subDate: today(), notes: '', created: Date.now(), lastBilled: ''
+      });
+      added++;
+    });
+    save();
+    renderAll();
+    toast(`انضاف ${added} زبون${skipped ? ' · تخطّى ' + skipped + ' (مكرر أو بدون اسم)' : ''}`);
+  }catch(e){
+    if(e.name !== 'AbortError') toast('تعذّر فتح جهات الاتصال');
+  }
+};
+
 $('#cPick').onclick = async () => {
   try{
     const res = await navigator.contacts.select(['name', 'tel'], {multiple: false});
