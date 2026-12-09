@@ -357,7 +357,7 @@ ar: {
   need_amount:'اكتب مبلغ صحيح', settled_msg:'الحساب مسدد، ما في شي للدفع', pay_saved:'تم تسجيل الدفعة', inv_saved:'تمت إضافة الفاتورة',
   quick_dup:'دفع اشتراك هذا الشهر مسجّل مسبقاً',
   del_tx_q:'حذف هذه الحركة؟', del_cust_q:n=>`حذف الزبون "${n}" وكل حركاته؟ لا يمكن التراجع.`, deleted:'تم الحذف',
-  all_billed:'كل الاشتراكات محصّلة لهذا الشهر', bill_q:(m,n)=>`إضافة فاتورة اشتراك ${m} لـ ${n} زبون؟`, billed:n=>`تم تحصيل ${n} اشتراك`,
+  all_billed:n=>`كل الاشتراكات مفوترة لهذا الشهر · باقي ${n} زبون ما سدّدوا`, all_paid:'كل الاشتراكات مفوترة ومسدّدة 🎉', bill_q:(m,n)=>`إضافة فاتورة اشتراك ${m} لـ ${n} زبون؟`, billed:n=>`تم تحصيل ${n} اشتراك`,
   contacts_fail:'تعذّر فتح جهات الاتصال', imported:(a,s)=>`انضاف ${a} زبون${s?' · تخطّى '+s+' (مكرر أو بدون اسم)':''}`,
   debt_total:'إجمالي المستحقات', sent_today:'أرسلت اليوم', debts_hint:'اضغط واتساب بجانب الزبون: يفتح الرسالة جاهزة، وأنت بتضغط إرسال.',
   wa_sent:'✓ أرسلت', wa:'واتساب', copy:'نسخ', no_debts:'لا توجد مستحقات. ممتاز! 🎉',
@@ -416,7 +416,7 @@ en: {
   need_amount:'Enter a valid amount', settled_msg:'Account is settled, nothing to pay', pay_saved:'Payment recorded', inv_saved:'Invoice added',
   quick_dup:'This month\'s subscription payment is already recorded',
   del_tx_q:'Delete this transaction?', del_cust_q:n=>`Delete customer "${n}" and all their transactions? This cannot be undone.`, deleted:'Deleted',
-  all_billed:'All subscriptions are billed this month', bill_q:(m,n)=>`Add subscription invoice ${m} for ${n} customers?`, billed:n=>`Billed ${n} subscriptions`,
+  all_billed:n=>`All subscriptions are invoiced this month · ${n} customers still owe`, all_paid:'All subscriptions are invoiced and paid 🎉', bill_q:(m,n)=>`Add subscription invoice ${m} for ${n} customers?`, billed:n=>`Billed ${n} subscriptions`,
   contacts_fail:'Could not open contacts', imported:(a,s)=>`Added ${a} customers${s?' · skipped '+s+' (duplicate or no name)':''}`,
   debt_total:'Total due', sent_today:'Sent today', debts_hint:'Tap WhatsApp next to a customer: the message opens ready, you press send.',
   wa_sent:'✓ Sent', wa:'WhatsApp', copy:'Copy', no_debts:'No dues. Great! 🎉',
@@ -725,7 +725,12 @@ function delCust(){
 function billAll(){
   const m = thisMonth();
   const targets = db.customers.filter(c => c.monthly > 0 && c.lastBilled !== m);
-  if(!targets.length){ toast(t('all_billed')); return; }
+  if(!targets.length){
+    const unpaid = db.customers.filter(c => c.monthly > 0 && balance(c.id) > 0).length;
+    if(unpaid){ toast(t('all_billed', unpaid)); show('debts'); }
+    else toast(t('all_paid'));
+    return;
+  }
   if(!confirm(t('bill_q', m, targets.length))) return;
   targets.forEach(c => {
     db.tx.push({id:uid(), cid:c.id, type:'charge', amt:c.monthly, date:today(), note:NOTE_SUB + ' ' + m, ts:Date.now()});
