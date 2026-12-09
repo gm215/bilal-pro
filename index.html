@@ -37,6 +37,7 @@ input,select{font:inherit;padding:9px;border:1px solid #cfd6e4;border-radius:8px
 .modal .box{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .hidden{display:none!important}
+.btn-wa{background:#25d366;color:#fff;text-decoration:none;padding:5px 10px;border-radius:9px;font-size:13px;font-weight:bold}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:20}
 @media print{header,nav,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
 </style>
@@ -132,7 +133,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <h3 id="mCustTitle" style="margin-top:0">زبون جديد</h3>
   <input type="hidden" id="cId">
   <label>الاسم *</label><input id="cName">
-  <label>رقم الهاتف</label><input id="cPhone" inputmode="tel">
+  <label>رقم الواتساب بالصيغة الدولية (مثال: 963912345678)</label><input id="cPhone" inputmode="tel" placeholder="963912345678">
   <label>قيمة الاشتراك الشهري</label><input id="cMonthly" type="number" min="0" step="any">
   <label>ملاحظات</label><input id="cNotes">
   <div class="row" style="margin-top:14px">
@@ -393,15 +394,21 @@ function renderDebts(){
   const rows = db.customers.map(c => ({c, b: balance(c.id)})).filter(r => r.b > 0).sort((a,b) => b.b - a.b);
   const total = rows.reduce((s,r) => s + r.b, 0);
   $('#debtList').innerHTML =
-    `<div class="card"><div class="muted">إجمالي المستحقات (${rows.length} زبون)</div><div class="big owe">${fmt(total)}</div></div>` +
+    `<div class="card"><div class="muted">إجمالي المستحقات (${rows.length} زبون) · أرسلت اليوم: ${rows.filter(r=>r.c.lastSent===today()).length}</div><div class="big owe">${fmt(total)}</div></div>` +
     (rows.length
       ? rows.map(r => `<div class="cust" data-id="${r.c.id}">
           <div><b>${esc(r.c.name)}</b><div class="muted">${esc(r.c.phone||'')}</div></div>
           <div class="row" style="flex:none;gap:6px">
             <span class="owe">${fmt(r.b)}</span>
-            <button class="small" data-copy="${r.c.id}">نسخ رسالة تذكير</button>
+            ${r.c.phone ? `<a class="btn-wa" href="${waLink(r.c, r.b)}" target="_blank" rel="noopener" data-wa="${r.c.id}">${r.c.lastSent===today()?'أرسلت اليوم ✓':'واتساب'}</a>` : '<span class="muted">بدون رقم</span>'}
+            <button class="small" data-copy="${r.c.id}">نسخ</button>
           </div></div>`).join('')
       : '<div class="card muted">لا توجد مستحقات. ممتاز!</div>');
+}
+function waPhone(p){ let d = String(p||'').replace(/\D/g,''); if(d.startsWith('00')) d = d.slice(2); return d; }
+function waLink(c, b){
+  const msg = `مرحباً ${c.name}، نذكّرك بأن المبلغ المستحق عليك لدى بلال برو هو ${fmt(b)}. شكراً لتعاونك.`;
+  return `https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(msg)}`;
 }
 async function copyReminder(id){
   const c = cust(id), b = balance(id);
@@ -464,6 +471,8 @@ $('#btnBillAll').onclick = billAll;
 $('#custList').onclick = e => { const el = e.target.closest('.cust'); if(el) openDetail(el.dataset.id); };
 $('#debtList').onclick = e => {
   const cp = e.target.closest('[data-copy]');
+  const wa = e.target.closest('[data-wa]');
+  if(wa){ const c = cust(wa.dataset.wa); if(c){ c.lastSent = today(); save(); setTimeout(renderDebts, 400); } return; }
   if(cp){ e.stopPropagation(); copyReminder(cp.dataset.copy); return; }
   const el = e.target.closest('.cust'); if(el) openDetail(el.dataset.id);
 };
