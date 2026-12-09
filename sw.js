@@ -1,4 +1,4 @@
-const CACHE = 'bilal-pro-v3';
+const CACHE = 'bilal-pro-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
