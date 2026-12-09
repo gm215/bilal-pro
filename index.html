@@ -150,8 +150,11 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <!-- الإعدادات -->
   <section id="v-settings" class="hidden">
     <div class="card">
-      <label>رمز العملة (يظهر بعد المبلغ)</label>
-      <input id="curInput">
+      <label>العملة</label>
+      <select id="curInput">
+        <option value="ل.ل">ليرة لبنانية (ل.ل)</option>
+        <option value="$">دولار ($)</option>
+      </select>
     </div>
     <div class="card">
       <h3 style="margin:0 0 4px">نص رسالة التذكير</h3>
@@ -207,7 +210,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     <option value="usd">دولارات (مبلغ ثابت)</option>
   </select>
   <div id="cQtyWrap"><label id="cQtyLbl">عدد الجيجا</label><input id="cQty" type="number" min="0" step="any"></div>
-  <label>المبلغ اللي بيدفعه الزبون</label><input id="cMonthly" type="number" min="0" step="any">
+  <label>المبلغ اللي بيدفعه الزبون (بالعملة المختارة)</label><input id="cMonthly" type="number" min="0" step="any">
   <label>تاريخ الاشتراك</label><input id="cSub" type="date">
   <label>ملاحظات</label><input id="cNotes">
   <div class="row" style="margin-top:14px">
@@ -256,10 +259,11 @@ function load(){
     const d = JSON.parse(localStorage.getItem(KEY));
     if(d && Array.isArray(d.customers) && Array.isArray(d.tx)){
       d.customers.forEach(c => { if(!c.planType){ c.planType = c.gb ? 'gb' : 'usd'; c.planQty = c.gb || 0; } });
+      if(!d.curMig){ d.currency = 'ل.ل'; d.curMig = true; }
       return d;
     }
   }catch(e){}
-  return {customers:[], tx:[], currency:'$'};
+  return {customers:[], tx:[], currency:'ل.ل', curMig:true};
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -276,7 +280,11 @@ function shiftMonth(ym, k){
 }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function num(n){ return Number(n) || 0; }
-function fmt(n){ return (Math.round(num(n)*100)/100).toLocaleString('en-US') + ' ' + db.currency; }
+function fmt(n){
+  const dec = db.currency === '$' ? 2 : 0;
+  const f = 10 ** dec;
+  return (Math.round(num(n) * f) / f).toLocaleString('en-US', {maximumFractionDigits: dec}) + ' ' + db.currency;
+}
 function cust(id){ return db.customers.find(c => c.id === id); }
 function balance(cid){
   return db.tx.filter(t => t.cid === cid).reduce((s,t) => s + (t.type === 'charge' ? t.amt : -t.amt), 0);
@@ -655,7 +663,7 @@ function renderReports(){
 
 /* ---------- الإعدادات ---------- */
 function renderSettings(){
-  $('#curInput').value = db.currency;
+  $('#curInput').value = db.currency === '$' ? '$' : 'ل.ل';
   $('#tplInput').value = db.tpl || DEFAULT_TPL;
   $('#tplLateInput').value = db.tplLate || DEFAULT_LATE;
 }
