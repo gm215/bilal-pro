@@ -115,7 +115,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
         <button class="act" id="aPay"><span class="ic">💵</span>تسجيل دفعة</button>
         <button class="act" id="aQuick"><span class="ic">✅</span>دفع الاشتراك</button>
         <button class="act" id="aCharge"><span class="ic">🧾</span>فاتورة يدوية</button>
-        <button class="act" id="aWa"><span class="ic">💬</span>واتساب</button>
+        <button class="act" id="aWa"><span class="ic">💬</span>تذكير واتساب</button>
       </div>
     </div>
     <div class="card">
@@ -159,6 +159,15 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
       </div>
     </div>
     <div class="card">
+      <h3 style="margin:0 0 4px">نص تذكير التأخير</h3>
+      <p class="muted">يُستخدم في زر "تذكير واتساب" للزبون المتأخر. المتغيرات: {name} و{amount} و{gb}.</p>
+      <textarea id="tplLateInput" rows="4"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="tplLateSave">حفظ النص</button>
+        <button id="tplLateReset">استعادة الافتراضي</button>
+      </div>
+    </div>
+    <div class="card">
       <h3 style="margin:0 0 4px">النسخ الاحتياطي</h3>
       <p class="muted">البيانات محفوظة على هذا المتصفح فقط. صدّر نسخة احتياطية بشكل دوري حتى لا تضيع.</p>
       <div class="row">
@@ -186,7 +195,12 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <input type="hidden" id="cId">
   <label>الاسم *</label><input id="cName">
   <label>رقم الواتساب بالصيغة الدولية (مثال: 963912345678)</label><input id="cPhone" inputmode="tel" placeholder="963912345678">
-  <label>قيمة الاشتراك الشهري</label><input id="cMonthly" type="number" min="0" step="any">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div><label>عدد الجيجا</label><input id="cGb" type="number" min="0" step="any"></div>
+    <div><label>سعر الجيجا</label><input id="cPrice" type="number" min="0" step="any"></div>
+  </div>
+  <label>تاريخ الاشتراك</label><input id="cSub" type="date">
+  <label>المبلغ الشهري (يُحسب تلقائياً من الجيجا × السعر)</label><input id="cMonthly" type="number" min="0" step="any">
   <label>ملاحظات</label><input id="cNotes">
   <div class="row" style="margin-top:14px">
     <button class="primary" id="cSave">حفظ</button>
@@ -286,11 +300,13 @@ function toast(msg){
   t._h = setTimeout(() => t.style.display = 'none', 2200);
 }
 function waPhone(p){ let d = String(p||'').replace(/\D/g,''); if(d.startsWith('00')) d = d.slice(2); return d; }
-function msgFor(c, b){
-  return (db.tpl || DEFAULT_TPL).replace(/\{name\}/g, () => c.name).replace(/\{amount\}/g, () => fmt(b));
+const DEFAULT_LATE = 'مرحباً {name}، نلاحظ أنه لم يصلنا تسديد اشتراكك ({gb} جيجا)، والمبلغ المتأخر عليك {amount}. يرجى التسديد في أقرب وقت. شكراً لك.';
+function msgFor(c, b, kind){
+  const tpl = kind === 'late' ? (db.tplLate || DEFAULT_LATE) : (db.tpl || DEFAULT_TPL);
+  return tpl.replace(/\{name\}/g, () => c.name).replace(/\{amount\}/g, () => fmt(b)).replace(/\{gb\}/g, () => c.gb || '');
 }
-function waLink(c, b){
-  return `https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(msgFor(c, b))}`;
+function waLink(c, b, kind){
+  return `https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(msgFor(c, b, kind))}`;
 }
 
 /* ---------- التنقل ---------- */
@@ -346,7 +362,7 @@ function renderCustomers(){
           ${avatar(r.c.name)}
           <div class="main">
             <div class="name">${esc(r.c.name)} ${isLate(r.c, r.b) ? '<span class="pill late">متأخر</span>' : ''}</div>
-            <div class="meta">${esc(r.c.phone || 'بدون رقم')} · ${lp ? 'آخر دفعة ' + lp : 'ما دفع بعد'}</div>
+            <div class="meta">${r.c.gb ? r.c.gb + ' جيجا · ' : ''}${esc(r.c.phone || 'بدون رقم')} · ${lp ? 'آخر دفعة ' + lp : 'ما دفع بعد'}</div>
           </div>
           <div class="end">${balTag(r.b)}</div>
         </div>`;
@@ -359,6 +375,9 @@ function openCust(c){
   $('#cId').value = c ? c.id : '';
   $('#cName').value = c ? c.name : '';
   $('#cPhone').value = c ? (c.phone||'') : '';
+  $('#cGb').value = c && c.gb ? c.gb : '';
+  $('#cPrice').value = c && c.pricePerGb ? c.pricePerGb : '';
+  $('#cSub').value = c && c.subDate ? c.subDate : today();
   $('#cMonthly').value = c && c.monthly ? c.monthly : '';
   $('#cNotes').value = c ? (c.notes||'') : '';
   $('#mCust').classList.add('open');
@@ -368,9 +387,13 @@ function openCust(c){
 function saveCust(){
   const name = $('#cName').value.trim();
   if(!name){ toast('اكتب اسم الزبون'); return; }
+  const gb = num($('#cGb').value), pricePerGb = num($('#cPrice').value);
   const data = {
     name,
     phone: $('#cPhone').value.trim(),
+    gb,
+    pricePerGb,
+    subDate: $('#cSub').value || today(),
     monthly: num($('#cMonthly').value),
     notes: $('#cNotes').value.trim()
   };
@@ -426,7 +449,9 @@ function renderDetail(){
       ${avatar(c.name, 56)}
       <div style="flex:1;min-width:0">
         <div class="big" style="font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
-        <div class="muted">${esc(c.phone || 'بدون رقم')}${c.monthly ? ' · اشتراك ' + fmt(c.monthly) : ''}</div>
+        <div class="muted">${esc(c.phone || 'بدون رقم')}</div>
+        ${c.gb ? `<div class="muted">📶 ${c.gb} جيجا × ${fmt(c.pricePerGb)} = ${fmt(c.gb * c.pricePerGb)} / شهر</div>` : (c.monthly ? `<div class="muted">الاشتراك الشهري ${fmt(c.monthly)}</div>` : '')}
+        ${c.subDate ? `<div class="muted">📅 مشتركة منذ ${c.subDate} (${daysSince(c.subDate)} يوم)</div>` : ''}
         ${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}
       </div>
     </div>
@@ -598,6 +623,7 @@ function renderReports(){
 function renderSettings(){
   $('#curInput').value = db.currency;
   $('#tplInput').value = db.tpl || DEFAULT_TPL;
+  $('#tplLateInput').value = db.tplLate || DEFAULT_LATE;
 }
 
 /* ---------- عام ---------- */
@@ -632,7 +658,8 @@ $('#aWa').onclick = () => {
   if(!c || !c.phone){ toast('أضف رقم الواتساب أولاً'); return; }
   c.lastSent = today();
   save();
-  window.open(waLink(c, balance(c.id)), '_blank');
+  const bal = balance(c.id);
+  window.open(waLink(c, bal, bal > 0 ? 'late' : 'std'), '_blank');
   renderDetail();
 };
 $('#btnEdit').onclick = () => openCust(cust(curId));
@@ -649,6 +676,14 @@ $('#rMonth').onchange = renderReports;
 $('#curInput').onchange = () => { db.currency = $('#curInput').value.trim() || '$'; save(); renderAll(); };
 $('#tplSave').onclick = () => { db.tpl = $('#tplInput').value.trim() || DEFAULT_TPL; save(); toast('تم حفظ نص الرسالة'); };
 $('#tplReset').onclick = () => { db.tpl = DEFAULT_TPL; save(); renderSettings(); toast('تمت الاستعادة'); };
+$('#tplLateSave').onclick = () => { db.tplLate = $('#tplLateInput').value.trim() || DEFAULT_LATE; save(); toast('تم حفظ نص التأخير'); };
+$('#tplLateReset').onclick = () => { db.tplLate = DEFAULT_LATE; save(); renderSettings(); toast('تمت الاستعادة'); };
+function autoMonthly(){
+  const g = num($('#cGb').value), p = num($('#cPrice').value);
+  if(g > 0 && p > 0) $('#cMonthly').value = Math.round(g * p * 100) / 100;
+}
+$('#cGb').oninput = autoMonthly;
+$('#cPrice').oninput = autoMonthly;
 $('#btnExport').onclick = () => {
   const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
