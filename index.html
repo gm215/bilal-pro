@@ -513,7 +513,7 @@ function renderDetail(){
   $('#aWa').disabled = !c.phone;
   const paidQuick = db.tx.some(t => t.cid === c.id && t.type === 'pay' && (t.note || '').startsWith('اشتراك ' + thisMonth()));
   $('#aQuick').disabled = !(c.monthly > 0) || paidQuick;
-  $('#aPay').disabled = b === 0;
+  $('#aPay').disabled = b <= 0;
   $('#aQuick').querySelector('.ic').nextSibling.textContent = paidQuick ? 'اشتراك هذا الشهر مدفوع' : 'دفع الاشتراك';
 
   const list = db.tx.filter(t => t.cid === c.id).sort((a,b) => a.date.localeCompare(b.date) || a.ts - b.ts);
@@ -555,6 +555,7 @@ function toggleChan(){
 }
 function openTx(type, amount, note){
   if(!cust(curId)) return;
+  if(type === 'pay' && balance(curId) <= 0){ toast('الحساب مسدد، ما في شي للدفع'); return; }
   txType = type;
   $('#mTxTitle').textContent = type === 'pay' ? 'تسجيل دفعة' : 'فاتورة يدوية';
   $('#tAmt').value = amount || '';
@@ -571,6 +572,7 @@ function openTx(type, amount, note){
 function saveTx(){
   const amt = num($('#tAmt').value);
   if(!(amt > 0)){ toast('اكتب مبلغ صحيح'); return; }
+  if(txType === 'pay' && balance(curId) <= 0){ toast('الحساب مسدد، ما في شي للدفع'); $('#mTx').classList.remove('open'); return; }
   const t = {
     id: uid(), cid: curId, type: txType, amt,
     date: $('#tDate').value || today(),
@@ -705,7 +707,6 @@ $('#debtList').onclick = e => {
 };
 $('#btnBack').onclick = () => show('customers');
 $('#aPay').onclick = () => {
-  if(balance(curId) === 0){ toast('الحساب مسدد، ما في شي للدفع'); return; }
   openTx('pay', '');
 };
 $('#aCharge').onclick = () => openTx('charge', '');
