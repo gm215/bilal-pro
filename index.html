@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1e40af">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -10,54 +10,56 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>بلال برو - محاسبة الإنترنت</title>
 <style>
-:root{--bg:#f3f5fa;--card:#fff;--ink:#16202e;--muted:#6b7280;--brand:#1d4ed8;--brand2:#3b82f6;--red:#dc2626;--green:#15803d;--line:#e6e9f0;--wa:#25d366;--r:14px}
+:root{--bg:#f1f5fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--brand:#1d4ed8;--brand2:#3b82f6;--red:#dc2626;--green:#16a34a;--line:#e2e8f0;--wa:#25d366;--r:16px}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding-bottom:86px;-webkit-tap-highlight-color:transparent}
-.top{background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff;padding:16px 16px 20px;border-radius:0 0 22px 22px;position:sticky;top:0;z-index:5;box-shadow:0 6px 18px rgba(30,64,175,.25)}
+body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding-bottom:92px;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+.top{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#3b82f6 100%);color:#fff;padding:14px 16px 22px;border-radius:0 0 26px 26px;position:sticky;top:0;z-index:5;box-shadow:0 8px 22px rgba(29,78,216,.28)}
 .brand{display:flex;align-items:center;gap:12px;max-width:760px;margin:auto}
-.logo{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;flex:none}
-.top h1{margin:0;font-size:19px}
-.top .sub{opacity:.85;font-size:12px}
-.date{margin-inline-start:auto;font-size:12px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:20px;white-space:nowrap}
+.logo{width:44px;height:44px;border-radius:14px;background:#fff;color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.top h1{margin:0;font-size:20px;letter-spacing:.2px}
+.top .sub{opacity:.85;font-size:12px;margin-top:2px}
+.hdr-end{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chip-h{font-size:11px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;white-space:nowrap}
+.langbtn{background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700}
 main{padding:14px;max-width:760px;margin:auto}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.stat{background:var(--card);border-radius:var(--r);padding:12px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.stat{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:0 1px 3px rgba(15,23,42,.06);border-inline-start:4px solid var(--brand2)}
+.stat.red{border-inline-start-color:var(--red)}
+.stat.green{border-inline-start-color:var(--green)}
 .stat .l{font-size:12px;color:var(--muted)}
 .stat .v{font-size:19px;font-weight:800;margin-top:4px}
-.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
-button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:#eaeef7;color:var(--ink);font-weight:600}
-button:active{transform:scale(.98)}
+.stat .n{font-size:12px;color:var(--muted);margin-top:2px}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:#e9eef8;color:var(--ink);font-weight:600;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.primary{background:var(--brand);color:#fff}
+button.primary{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 4px 12px rgba(29,78,216,.25)}
 button.good{background:var(--green);color:#fff}
 button.danger{background:#fee2e2;color:var(--red)}
-button.small{padding:6px 10px;font-size:13px}
-button.act{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;font-size:12px;background:#f5f7fb;color:var(--ink)}
-button.act .ic{font-size:20px}
-input,select,textarea{font:inherit;padding:11px;border:1px solid #d5dbe7;border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+button.small{padding:6px 11px;font-size:13px;border-radius:10px}
+input,select,textarea{font:inherit;padding:11px 12px;border:1px solid #d5dbe7;border-radius:12px;width:100%;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:var(--brand2)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>input,.row>select{flex:1 1 150px;width:auto}
 #search{flex:1;min-width:0}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;background:#fff;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:20px;font-size:13px}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.item{display:flex;align-items:center;gap:12px;background:var(--card);padding:12px;border-radius:var(--r);margin-bottom:8px;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);padding:12px;border-radius:var(--r);margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.05);transition:background .15s}
 .item:active{background:#f8fafc}
 .av{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none}
 .item .main{flex:1;min-width:0}
 .item .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .meta{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .end{text-align:left;flex:none}
-.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700;vertical-align:middle}
+.item .meta{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .end{text-align:start;flex:none}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700;vertical-align:middle;margin-inline-start:4px}
 .pill.late{background:#fee2e2;color:#b91c1c}
 .owe{color:var(--red);font-weight:800}
 .paid{color:var(--green);font-weight:800}
 .muted{color:var(--muted);font-size:13px}
 .big{font-size:26px;font-weight:800}
-.tx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .tag{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:6px;padding:2px 7px;font-size:12px}
 .tag.pay{background:#dcfce7;color:#166534}
 .wabtn{background:var(--wa);color:#fff;text-decoration:none;padding:6px 11px;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap}
@@ -69,16 +71,28 @@ input:focus,select:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:v
 .chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
 .chart .c b{color:var(--ink);font-size:11px;margin-bottom:3px}
 .chart .c i{display:block;width:100%;background:linear-gradient(#60a5fa,#2563eb);border-radius:8px 8px 4px 4px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid var(--line);z-index:6;box-shadow:0 -4px 14px rgba(16,24,40,.06)}
-.bottom button{flex:1;background:none;border-radius:0;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);font-weight:600}
-.bottom button .ic{font-size:20px}
+.hero{border-radius:14px;padding:14px;margin-top:14px}
+.hero.due{background:linear-gradient(135deg,#fff1f2,#fee2e2)}
+.hero.ok{background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
+.hero.cred{background:linear-gradient(135deg,#eff6ff,#dbeafe)}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button.act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;font-size:12px;background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.08);border-radius:14px}
+button.act .ic{width:40px;height:40px;border-radius:50%;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:19px}
+.hist-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);display:flex;border-top:1px solid var(--line);z-index:6;box-shadow:0 -4px 16px rgba(15,23,42,.06);padding-bottom:env(safe-area-inset-bottom)}
+.bottom button{flex:1;background:none;border-radius:0;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+.bottom button .ic{font-size:19px;width:52px;height:30px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .15s}
 .bottom button.on{color:var(--brand)}
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:10}
+.bottom button.on .ic{background:#e0e7ff}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center;padding:0;z-index:10}
 .modal.open{display:flex}
-.modal .box{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.modal .box{background:#fff;border-radius:22px 22px 0 0;padding:20px 18px 26px;width:100%;max-width:480px;max-height:92vh;overflow:auto}
+@media (min-width:600px){.modal{align-items:center;padding:12px}.modal .box{border-radius:22px}}
+.modal h3{margin:0 0 6px;font-size:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .hidden{display:none!important}
-.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:20;white-space:nowrap}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:20;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.ver{font-size:11px;opacity:.8}
 @media print{header,.top,.bottom,.noprint,.modal,.toast{display:none!important}body{background:#fff;padding:0}.card{box-shadow:none}}
 </style>
 </head>
@@ -88,10 +102,13 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <div class="brand">
     <div class="logo">ب</div>
     <div>
-      <h1>بلال برو</h1>
-      <div class="sub">محاسبة خدمة الإنترنت · الإصدار 1.1</div>
+      <h1 data-i18n="app_name"></h1>
+      <div class="sub" id="subLbl"></div>
     </div>
-    <div class="date" id="todayLbl"></div>
+    <div class="hdr-end">
+      <button class="langbtn" id="langBtn" type="button"></button>
+      <div class="chip-h" id="todayLbl"></div>
+    </div>
   </div>
 </div>
 
@@ -101,36 +118,36 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     <div class="stats" id="stats"></div>
     <div class="card" style="padding:10px 12px">
       <div class="row" style="flex-wrap:nowrap">
-        <input id="search" placeholder="🔍 ابحث بالاسم أو الرقم">
-        <button class="primary" id="btnNewCust">+ زبون</button>
-        <button id="btnImport" title="استيراد من جهات الاتصال" style="white-space:nowrap">📇 من الجهات</button>
+        <input id="search" data-i18n-ph="search_ph">
+        <button class="primary" id="btnNewCust" data-i18n="btn_new"></button>
+        <button id="btnContacts" data-i18n="btn_contacts" style="white-space:nowrap"></button>
       </div>
       <div class="chips" id="chips"></div>
     </div>
     <div id="custList"></div>
-    <button id="btnBillAll" style="width:100%;margin-top:4px">🧾 تحصيل اشتراكات هذا الشهر</button>
+    <button id="btnBillAll" style="width:100%;margin-top:4px" data-i18n="bill_month"></button>
   </section>
 
   <!-- تفاصيل الزبون -->
   <section id="v-detail" class="hidden">
-    <button id="btnBack" class="small">رجوع</button>
+    <button id="btnBack" class="small" data-i18n="back"></button>
     <div class="card" id="detHead" style="margin-top:10px"></div>
     <div class="card noprint">
       <div class="actions">
-        <button class="act" id="aPay"><span class="ic">💵</span>تسجيل دفعة</button>
-        <button class="act" id="aQuick"><span class="ic">✅</span>دفع الاشتراك</button>
-        <button class="act" id="aCharge"><span class="ic">🧾</span>فاتورة يدوية</button>
-        <button class="act" id="aWa"><span class="ic">💬</span>تذكير واتساب</button>
+        <button class="act" id="aPay"><span class="ic">💵</span><span data-i18n="act_pay"></span></button>
+        <button class="act" id="aQuick"><span class="ic">✅</span><span class="lbl" data-i18n="act_quick"></span></button>
+        <button class="act" id="aCharge"><span class="ic">🧾</span><span data-i18n="act_charge"></span></button>
+        <button class="act" id="aWa"><span class="ic">💬</span><span data-i18n="act_wa"></span></button>
       </div>
     </div>
     <div class="card">
-      <h3 style="margin:0 0 6px">سجل الحركات</h3>
+      <h3 style="margin:0 0 6px" data-i18n="hist"></h3>
       <div id="histList"></div>
     </div>
     <div class="row noprint">
-      <button id="btnPrint">🖨️ طباعة الكشف</button>
-      <button id="btnEdit">✏️ تعديل</button>
-      <button class="danger" id="btnDelCust">🗑️ حذف الزبون</button>
+      <button id="btnPrint" data-i18n="print"></button>
+      <button id="btnEdit" data-i18n="edit"></button>
+      <button class="danger" id="btnDelCust" data-i18n="del_cust"></button>
     </div>
   </section>
 
@@ -142,7 +159,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <!-- التقارير -->
   <section id="v-reports" class="hidden">
     <div class="card">
-      <label>الشهر</label>
+      <label data-i18n="month"></label>
       <input type="month" id="rMonth">
     </div>
     <div id="repBox"></div>
@@ -151,100 +168,101 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <!-- الإعدادات -->
   <section id="v-settings" class="hidden">
     <div class="card">
-      <label>العملة</label>
+      <label data-i18n="currency"></label>
       <select id="curInput">
-        <option value="ل.ل">ليرة لبنانية (ل.ل)</option>
-        <option value="$">دولار ($)</option>
+        <option value="ل.ل" id="optLbp"></option>
+        <option value="$" id="optUsd"></option>
       </select>
     </div>
     <div class="card">
-      <h3 style="margin:0 0 4px">نص رسالة التذكير</h3>
-      <p class="muted">استخدم <b>{name}</b> لاسم الزبون و<b>{amount}</b> للمبلغ المستحق.</p>
+      <h3 style="margin:0 0 4px" data-i18n="tpl_title"></h3>
+      <p class="muted" data-i18n="tpl_hint"></p>
       <textarea id="tplInput" rows="4"></textarea>
       <div class="row" style="margin-top:8px">
-        <button class="primary" id="tplSave">حفظ النص</button>
-        <button id="tplReset">استعادة الافتراضي</button>
+        <button class="primary" id="tplSave" data-i18n="save_text"></button>
+        <button id="tplReset" data-i18n="reset_text"></button>
       </div>
     </div>
     <div class="card">
-      <h3 style="margin:0 0 4px">نص تذكير التأخير</h3>
-      <p class="muted">يُستخدم في زر "تذكير واتساب" للزبون المتأخر. المتغيرات: {name} و{amount} و{plan} (مثل: 50 جيجا).</p>
+      <h3 style="margin:0 0 4px" data-i18n="tpl_late_title"></h3>
+      <p class="muted" data-i18n="tpl_late_hint"></p>
       <textarea id="tplLateInput" rows="4"></textarea>
       <div class="row" style="margin-top:8px">
-        <button class="primary" id="tplLateSave">حفظ النص</button>
-        <button id="tplLateReset">استعادة الافتراضي</button>
+        <button class="primary" id="tplLateSave" data-i18n="save_text"></button>
+        <button id="tplLateReset" data-i18n="reset_text"></button>
       </div>
     </div>
     <div class="card">
-      <h3 style="margin:0 0 4px">النسخ الاحتياطي</h3>
-      <p class="muted">البيانات محفوظة على هذا المتصفح فقط. صدّر نسخة احتياطية بشكل دوري حتى لا تضيع.</p>
+      <h3 style="margin:0 0 4px" data-i18n="backup_title"></h3>
+      <p class="muted" data-i18n="backup_hint"></p>
       <div class="row">
-        <button class="primary" id="btnExport">تصدير نسخة</button>
-        <button id="btnImport">استيراد نسخة</button>
+        <button class="primary" id="btnExport" data-i18n="export"></button>
+        <button id="btnImportFile" data-i18n="import"></button>
       </div>
       <input type="file" id="impFile" accept="application/json" style="display:none">
     </div>
     <div class="card">
-      <h3 style="margin:0 0 4px">تصحيح الزبائن القدام</h3>
-      <p class="muted">الزبائن اللي أضفتهم قبل هالتحديث ما إلهم فاتورة اشتراك، فرصيدهم غلط. هالزر بيضيف فاتورة اشتراك لكل زبون عنده مبلغ اشتراك وما إله أي فاتورة.</p>
-      <button class="primary" id="btnFixOld">إضافة فواتير الاشتراك للقدام</button>
+      <h3 style="margin:0 0 4px" data-i18n="fix_title"></h3>
+      <p class="muted" data-i18n="fix_hint"></p>
+      <button class="primary" id="btnFixOld" data-i18n="fix_btn"></button>
     </div>
     <div class="card">
-      <button class="danger" id="btnReset">مسح كل البيانات</button>
+      <button class="danger" id="btnReset" data-i18n="reset_btn"></button>
     </div>
+    <div class="card muted" style="text-align:center" id="aboutLbl"></div>
   </section>
 </main>
 
 <nav class="bottom">
-  <button class="tab" data-v="customers"><span class="ic">👥</span>الزبائن</button>
-  <button class="tab" data-v="debts"><span class="ic">💰</span>المستحقات</button>
-  <button class="tab" data-v="reports"><span class="ic">📊</span>التقارير</button>
-  <button class="tab" data-v="settings"><span class="ic">⚙️</span>الإعدادات</button>
+  <button class="tab" data-v="customers"><span class="ic">👥</span><span data-i18n="tab_customers"></span></button>
+  <button class="tab" data-v="debts"><span class="ic">💰</span><span data-i18n="tab_debts"></span></button>
+  <button class="tab" data-v="reports"><span class="ic">📊</span><span data-i18n="tab_reports"></span></button>
+  <button class="tab" data-v="settings"><span class="ic">⚙️</span><span data-i18n="tab_settings"></span></button>
 </nav>
 
 <!-- نافذة الزبون -->
 <div class="modal" id="mCust"><div class="box">
-  <h3 id="mCustTitle" style="margin-top:0">زبون جديد</h3>
+  <h3 id="mCustTitle"></h3>
   <input type="hidden" id="cId">
-  <label>الاسم *</label><input id="cName">
-  <label>رقم الواتساب بالصيغة الدولية (مثال: 963912345678)</label><input id="cPhone" inputmode="tel" placeholder="963912345678">
-  <label>نوع الاشتراك</label>
+  <label data-i18n="name_req"></label><input id="cName">
+  <label data-i18n="phone_lbl"></label><input id="cPhone" inputmode="tel" placeholder="963912345678">
+  <label data-i18n="plan_type"></label>
   <select id="cType">
-    <option value="gb">جيجا بايت</option>
-    <option value="days">أيام</option>
-    <option value="usd">دولارات (مبلغ ثابت)</option>
+    <option value="gb" data-i18n="opt_gb"></option>
+    <option value="days" data-i18n="opt_days"></option>
+    <option value="usd" data-i18n="opt_usd"></option>
   </select>
-  <div id="cQtyWrap"><label id="cQtyLbl">عدد الجيجا</label><input id="cQty" type="number" min="0" step="any"></div>
-  <label>المبلغ اللي بيدفعه الزبون (بالعملة المختارة)</label><input id="cMonthly" type="number" min="0" step="any">
-  <label>تاريخ الاشتراك</label><input id="cSub" type="date">
-  <label>ملاحظات</label><input id="cNotes">
-  <div class="row" style="margin-top:14px">
-    <button class="primary" id="cSave">حفظ</button>
-    <button id="cCancel">إلغاء</button>
+  <div id="cQtyWrap"><label id="cQtyLbl"></label><input id="cQty" type="number" min="0" step="any"></div>
+  <label data-i18n="amount_lbl"></label><input id="cMonthly" type="number" min="0" step="any">
+  <label data-i18n="sub_date"></label><input id="cSub" type="date">
+  <label data-i18n="notes"></label><input id="cNotes">
+  <div class="row" style="margin-top:16px">
+    <button class="primary" id="cSave" data-i18n="save"></button>
+    <button id="cCancel" data-i18n="cancel"></button>
   </div>
 </div></div>
 
 <!-- نافذة الدفعة / الفاتورة -->
 <div class="modal" id="mTx"><div class="box">
-  <h3 id="mTxTitle" style="margin-top:0">تسجيل دفعة</h3>
-  <label>المبلغ *</label><input id="tAmt" type="number" min="0" step="any">
-  <label>التاريخ</label><input id="tDate" type="date">
+  <h3 id="mTxTitle"></h3>
+  <label data-i18n="amount_req"></label><input id="tAmt" type="number" min="0" step="any">
+  <label data-i18n="date"></label><input id="tDate" type="date">
   <div id="tPayOnly">
-    <label>طريقة الدفع</label>
+    <label data-i18n="method"></label>
     <select id="tMethod">
-      <option value="كاش">كاش (نقدي)</option>
-      <option value="حوالة">حوالة</option>
+      <option value="كاش" data-i18n="m_cash"></option>
+      <option value="حوالة" data-i18n="m_transfer"></option>
     </select>
     <div id="tChanWrap" class="hidden">
-      <label>الحوالة وصلت على (المكان)</label>
-      <input id="tChan" list="chanList" placeholder="مثال: شام كاش، بنك، وكيل...">
+      <label data-i18n="chan_lbl"></label>
+      <input id="tChan" list="chanList" data-i18n-ph="chan_ph">
       <datalist id="chanList"></datalist>
     </div>
   </div>
-  <label>ملاحظة</label><input id="tNote">
-  <div class="row" style="margin-top:14px">
-    <button class="primary" id="tSave">حفظ</button>
-    <button id="tCancel">إلغاء</button>
+  <label data-i18n="note"></label><input id="tNote">
+  <div class="row" style="margin-top:16px">
+    <button class="primary" id="tSave" data-i18n="save"></button>
+    <button id="tCancel" data-i18n="cancel"></button>
   </div>
 </div></div>
 
@@ -252,12 +270,134 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 
 <script>
 const $ = s => document.querySelector(s);
+const APP_VERSION = '1.1';
 const KEY = 'bilal_pro_v1';
 const DEFAULT_TPL = 'مرحباً {name}، نذكّرك بأن المبلغ المستحق عليك لدى بلال برو هو {amount}. شكراً لتعاونك.';
+const NOTE_SUB = 'اشتراك'; /* علامة ثابتة تُحفظ مع الحركات (لا تتغيّر حسب اللغة) */
+const DEFAULT_LATE = 'مرحباً {name}، نلاحظ أنه لم يصلنا تسديد اشتراكك ({plan})، والمبلغ المتأخر عليك {amount}. يرجى التسديد في أقرب وقت. شكراً لك.';
+
+/* ---------- اللغات ---------- */
+const I18N = {
+ar: {
+  app_name:'بلال برو', app_sub:'محاسبة خدمة الإنترنت', version:'الإصدار',
+  tab_customers:'الزبائن', tab_debts:'المستحقات', tab_reports:'التقارير', tab_settings:'الإعدادات',
+  search_ph:'ابحث بالاسم أو الرقم', btn_new:'+ زبون', btn_contacts:'📇 من الجهات', contacts_title:'استيراد من جهات الاتصال',
+  f_all:'الكل', f_owe:'عليه', f_paid:'مسدد', f_credit:'له رصيد', f_late:'متأخر',
+  s_customers:'عدد الزبائن', s_owing:'عليهم مستحقات', s_due:'إجمالي المستحقات', s_collected:'محصّل هذا الشهر',
+  no_match:'لا يوجد زبائن بهذا الفلتر.', bill_month:'🧾 تحصيل اشتراكات هذا الشهر',
+  back:'رجوع', act_pay:'تسجيل دفعة', act_quick:'دفع الاشتراك', act_quick_done:'اشتراك هذا الشهر مدفوع', act_charge:'فاتورة يدوية', act_wa:'تذكير واتساب',
+  hist:'سجل الحركات', hist_empty:'لا توجد حركات بعد.', print:'🖨️ طباعة الكشف', edit:'✏️ تعديل', del_cust:'🗑️ حذف الزبون',
+  due_label:'المبلغ المستحق', credit_label:'رصيد له عندنا', settled:'مسدد ✓', no_phone:'بدون رقم', per_month:'/ شهر',
+  since:'مشتركة منذ', days:'يوم', expires:'ينتهي', left:'باقي', expired:'منتهي منذ', last_pay:'آخر دفعة', never_paid:'ما دفع بعد',
+  late_pill:'متأخر', plan_gb:n=>`${n} جيجا`, plan_days:n=>`${n} يوم`, plan_usd:'مبلغ ثابت شهرياً',
+  tag_invoice:'فاتورة', tag_pay:'دفعة', cash:'كاش', transfer_no_place:'حوالة (بدون مكان)', bal_after:'الرصيد بعدها',
+  owe_short:n=>`عليه ${n}`, credit_short:n=>`له رصيد ${n}`,
+  wa_need_phone:'أضف رقم الواتساب أولاً',
+  title_new:'زبون جديد', title_edit:'تعديل زبون', name_req:'الاسم *', phone_lbl:'رقم الواتساب بالصيغة الدولية (مثال: 963912345678)',
+  plan_type:'نوع الاشتراك', opt_gb:'جيجا بايت', opt_days:'أيام', opt_usd:'دولارات (مبلغ ثابت)', qty_gb:'عدد الجيجا', qty_days:'عدد الأيام',
+  amount_lbl:'المبلغ اللي بيدفعه الزبون (بالعملة المختارة)', sub_date:'تاريخ الاشتراك', notes:'ملاحظات', save:'حفظ', cancel:'إلغاء',
+  need_name:'اكتب اسم الزبون', need_days:'اكتب عدد الأيام', need_gb:'اكتب عدد الجيجا', saved:'تم الحفظ',
+  title_pay:'تسجيل دفعة', title_charge:'فاتورة يدوية', amount_req:'المبلغ *', date:'التاريخ', method:'طريقة الدفع',
+  m_cash:'كاش (نقدي)', m_transfer:'حوالة', chan_lbl:'الحوالة وصلت على (المكان)', chan_ph:'مثال: شام كاش، بنك، وكيل...', note:'ملاحظة',
+  need_amount:'اكتب مبلغ صحيح', settled_msg:'الحساب مسدد، ما في شي للدفع', pay_saved:'تم تسجيل الدفعة', inv_saved:'تمت إضافة الفاتورة',
+  quick_dup:'دفع اشتراك هذا الشهر مسجّل مسبقاً',
+  del_tx_q:'حذف هذه الحركة؟', del_cust_q:n=>`حذف الزبون "${n}" وكل حركاته؟ لا يمكن التراجع.`, deleted:'تم الحذف',
+  all_billed:'كل الاشتراكات محصّلة لهذا الشهر', bill_q:(m,n)=>`إضافة فاتورة اشتراك ${m} لـ ${n} زبون؟`, billed:n=>`تم تحصيل ${n} اشتراك`,
+  contacts_fail:'تعذّر فتح جهات الاتصال', imported:(a,s)=>`انضاف ${a} زبون${s?' · تخطّى '+s+' (مكرر أو بدون اسم)':''}`,
+  debt_total:'إجمالي المستحقات', sent_today:'أرسلت اليوم', debts_hint:'اضغط واتساب بجانب الزبون: يفتح الرسالة جاهزة، وأنت بتضغط إرسال.',
+  wa_sent:'✓ أرسلت', wa:'واتساب', copy:'نسخ', no_debts:'لا توجد مستحقات. ممتاز! 🎉',
+  copied:'تم نسخ رسالة التذكير', copy_prompt:'انسخ الرسالة:',
+  month:'الشهر', collected_m:'المُحصَّل هذا الشهر', billed_m:'الفواتير هذا الشهر', due_now:'إجمالي المستحقات الآن',
+  n_customers:'زبون', credit_total:'أرصدة لصالح الزبائن', chart6:'التحصيل آخر 6 أشهر', by_place:'التحصيل حسب المكان',
+  no_pays:'لا توجد دفعات في هذا الشهر.',
+  currency:'العملة', cur_lbp:'ليرة لبنانية (ل.ل)', cur_usd:'دولار ($)',
+  tpl_title:'نص رسالة التذكير', tpl_hint:'استخدم {name} لاسم الزبون و{amount} للمبلغ المستحق.',
+  tpl_late_title:'نص تذكير التأخير', tpl_late_hint:'يُستخدم في زر "تذكير واتساب" للزبون المتأخر. المتغيرات: {name} و{amount} و{plan} (مثل: 50 جيجا).',
+  save_text:'حفظ النص', reset_text:'استعادة الافتراضي', restored:'تمت الاستعادة', saved_tpl:'تم حفظ نص الرسالة', saved_late:'تم حفظ نص التأخير',
+  backup_title:'النسخ الاحتياطي', backup_hint:'البيانات محفوظة على هذا المتصفح فقط. صدّر نسخة احتياطية بشكل دوري حتى لا تضيع.',
+  export:'تصدير نسخة', import:'استيراد نسخة', import_q:'استبدال كل البيانات الحالية بالنسخة المستوردة؟', imported_ok:'تم الاستيراد', bad_file:'ملف غير صالح',
+  fix_title:'تصحيح الزبائن القدام', fix_hint:'الزبائن اللي أضفتهم قبل التحديث ما إلهم فاتورة اشتراك، فرصيدهم غلط. هالزر بيضيف فاتورة اشتراك لكل زبون عنده مبلغ اشتراك وما إله أي فاتورة.',
+  fix_btn:'إضافة فواتير الاشتراك للقدام', fix_none:'ما في زبائن يحتاجوا تصحيح', fix_q:n=>`إضافة فاتورة اشتراك لـ ${n} زبون؟`, fix_done:n=>`تم إضافة ${n} فاتورة`,
+  reset_btn:'مسح كل البيانات', reset1:'مسح كل الزبائن والحركات نهائياً؟', reset2:'تأكيد أخير: لا يمكن التراجع. هل تريد المتابعة؟', reset_done:'تم مسح البيانات',
+  sub_note:'اشتراك', about:n=>`بلال برو · الإصدار ${n}`,
+  lang_btn:'English'
+},
+en: {
+  app_name:'Bilal Pro', app_sub:'Internet service accounting', version:'Version',
+  tab_customers:'Customers', tab_debts:'Dues', tab_reports:'Reports', tab_settings:'Settings',
+  search_ph:'Search by name or number', btn_new:'+ Customer', btn_contacts:'📇 From contacts', contacts_title:'Import from contacts',
+  f_all:'All', f_owe:'Owing', f_paid:'Settled', f_credit:'Credit', f_late:'Late',
+  s_customers:'Customers', s_owing:'Owing', s_due:'Total due', s_collected:'Collected this month',
+  no_match:'No customers match this filter.', bill_month:'🧾 Bill this month\'s subscriptions',
+  back:'Back', act_pay:'Record payment', act_quick:'Pay subscription', act_quick_done:'Paid for this month', act_charge:'Manual invoice', act_wa:'WhatsApp reminder',
+  hist:'Transactions', hist_empty:'No transactions yet.', print:'🖨️ Print statement', edit:'✏️ Edit', del_cust:'🗑️ Delete customer',
+  due_label:'Amount due', credit_label:'Credit balance', settled:'Settled ✓', no_phone:'No number', per_month:'/ month',
+  since:'Subscribed since', days:'days', expires:'Expires', left:'left', expired:'expired', last_pay:'Last payment', never_paid:'No payment yet',
+  late_pill:'Late', plan_gb:n=>`${n} GB`, plan_days:n=>`${n} days`, plan_usd:'Fixed monthly amount',
+  tag_invoice:'Invoice', tag_pay:'Payment', cash:'Cash', transfer_no_place:'Transfer (no place)', bal_after:'Balance after',
+  owe_short:n=>`Owes ${n}`, credit_short:n=>`Credit ${n}`,
+  wa_need_phone:'Add a WhatsApp number first',
+  title_new:'New customer', title_edit:'Edit customer', name_req:'Name *', phone_lbl:'WhatsApp number with country code (e.g. 963912345678)',
+  plan_type:'Plan type', opt_gb:'GB', opt_days:'Days', opt_usd:'Fixed amount (USD)', qty_gb:'Number of GB', qty_days:'Number of days',
+  amount_lbl:'Amount the customer pays (in selected currency)', sub_date:'Subscription date', notes:'Notes', save:'Save', cancel:'Cancel',
+  need_name:'Enter the customer name', need_days:'Enter the number of days', need_gb:'Enter the number of GB', saved:'Saved',
+  title_pay:'Record payment', title_charge:'Manual invoice', amount_req:'Amount *', date:'Date', method:'Payment method',
+  m_cash:'Cash', m_transfer:'Transfer', chan_lbl:'Transfer received at (place)', chan_ph:'e.g. bank, agent...', note:'Note',
+  need_amount:'Enter a valid amount', settled_msg:'Account is settled, nothing to pay', pay_saved:'Payment recorded', inv_saved:'Invoice added',
+  quick_dup:'This month\'s subscription payment is already recorded',
+  del_tx_q:'Delete this transaction?', del_cust_q:n=>`Delete customer "${n}" and all their transactions? This cannot be undone.`, deleted:'Deleted',
+  all_billed:'All subscriptions are billed this month', bill_q:(m,n)=>`Add subscription invoice ${m} for ${n} customers?`, billed:n=>`Billed ${n} subscriptions`,
+  contacts_fail:'Could not open contacts', imported:(a,s)=>`Added ${a} customers${s?' · skipped '+s+' (duplicate or no name)':''}`,
+  debt_total:'Total due', sent_today:'Sent today', debts_hint:'Tap WhatsApp next to a customer: the message opens ready, you press send.',
+  wa_sent:'✓ Sent', wa:'WhatsApp', copy:'Copy', no_debts:'No dues. Great! 🎉',
+  copied:'Reminder copied', copy_prompt:'Copy the message:',
+  month:'Month', collected_m:'Collected this month', billed_m:'Invoices this month', due_now:'Total due now',
+  n_customers:'customers', credit_total:'Credit balances', chart6:'Collected, last 6 months', by_place:'Collected by method',
+  no_pays:'No payments this month.',
+  currency:'Currency', cur_lbp:'Lebanese lira (LBP)', cur_usd:'US dollar ($)',
+  tpl_title:'Reminder message', tpl_hint:'Use {name} for the customer name and {amount} for the amount due.',
+  tpl_late_title:'Late reminder message', tpl_late_hint:'Used by the WhatsApp button for late customers. Variables: {name}, {amount}, {plan} (e.g. 50 GB).',
+  save_text:'Save text', reset_text:'Restore default', restored:'Restored', saved_tpl:'Message saved', saved_late:'Late message saved',
+  backup_title:'Backup', backup_hint:'Data is stored only in this browser. Export a backup regularly so you don\'t lose it.',
+  export:'Export backup', import:'Import backup', import_q:'Replace all current data with the imported backup?', imported_ok:'Imported', bad_file:'Invalid file',
+  fix_title:'Fix older customers', fix_hint:'Customers you added before this update have no subscription invoice, so their balance is wrong. This adds one invoice for each customer with a subscription amount and no invoice.',
+  fix_btn:'Add subscription invoices to older customers', fix_none:'No customers need fixing', fix_q:n=>`Add a subscription invoice for ${n} customers?`, fix_done:n=>`Added ${n} invoices`,
+  reset_btn:'Erase all data', reset1:'Erase all customers and transactions permanently?', reset2:'Final confirmation: this cannot be undone. Continue?', reset_done:'Data erased',
+  sub_note:'Subscription', about:n=>`Bilal Pro · Version ${n}`,
+  lang_btn:'عربي'
+}
+};
+let lang = 'ar';
+try{ lang = localStorage.getItem('bilal_lang') || 'ar'; }catch(e){}
+function t(k, ...a){
+  const v = (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : (I18N.ar[k] !== undefined ? I18N.ar[k] : k);
+  return typeof v === 'function' ? v(...a) : v;
+}
+function applyStatic(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('app_name') + ' - ' + t('app_sub');
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  $('#subLbl').textContent = t('app_sub') + ' · ' + t('version') + ' ' + APP_VERSION;
+  $('#langBtn').textContent = t('lang_btn');
+  $('#optLbp').textContent = t('cur_lbp');
+  $('#optUsd').textContent = t('cur_usd');
+  $('#aboutLbl').textContent = t('about', APP_VERSION);
+}
+function setLang(l){
+  lang = l;
+  try{ localStorage.setItem('bilal_lang', l); }catch(e){}
+  applyStatic();
+  renderAll();
+  show(view);
+}
+
 let db = load();
 let curId = null;
 let txType = 'pay';
 let filt = 'all';
+let view = 'customers';
 
 function load(){
   try{
@@ -285,10 +425,11 @@ function shiftMonth(ym, k){
 }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function num(n){ return Number(n) || 0; }
+function curLabel(){ return db.currency === '$' ? '$' : (lang === 'en' ? 'LBP' : 'ل.ل'); }
 function fmt(n){
   const dec = db.currency === '$' ? 2 : 0;
   const f = 10 ** dec;
-  return (Math.round(num(n) * f) / f).toLocaleString('en-US', {maximumFractionDigits: dec}) + ' ' + db.currency;
+  return (Math.round(num(n) * f) / f).toLocaleString('en-US', {maximumFractionDigits: dec}) + ' ' + curLabel();
 }
 function cust(id){ return db.customers.find(c => c.id === id); }
 function balance(cid){
@@ -306,9 +447,9 @@ function isLate(c, b){
   return daysSince(ref) > 30;
 }
 function balTag(b){
-  if(b > 0) return `<span class="owe">عليه ${fmt(b)}</span>`;
-  if(b < 0) return `<span class="paid">له رصيد ${fmt(-b)}</span>`;
-  return `<span class="muted">مسدد ✓</span>`;
+  if(b > 0) return `<span class="owe">${t('owe_short', fmt(b))}</span>`;
+  if(b < 0) return `<span class="paid">${t('credit_short', fmt(-b))}</span>`;
+  return `<span class="muted">${t('settled')}</span>`;
 }
 function avatar(name, size){
   const s = size || 44;
@@ -317,18 +458,18 @@ function avatar(name, size){
   return `<div class="av" style="width:${s}px;height:${s}px;background:hsl(${h} 60% 45%);font-size:${Math.round(s*0.42)}px">${esc(letter)}</div>`;
 }
 function toast(msg){
-  const t = $('#toast');
-  t.textContent = msg;
-  t.style.display = 'block';
-  clearTimeout(t._h);
-  t._h = setTimeout(() => t.style.display = 'none', 2200);
+  const el = $('#toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._h);
+  el._h = setTimeout(() => el.style.display = 'none', 2200);
 }
 function planQty(c){ return c.planQty != null ? c.planQty : (c.gb || 0); }
 function planText(c){
-  const t = c.planType || (c.gb ? 'gb' : 'usd');
-  if(t === 'gb') return `${planQty(c)} جيجا`;
-  if(t === 'days') return `${planQty(c)} يوم`;
-  return 'مبلغ ثابت شهرياً';
+  const k = c.planType || (c.gb ? 'gb' : 'usd');
+  if(k === 'gb') return t('plan_gb', planQty(c));
+  if(k === 'days') return t('plan_days', planQty(c));
+  return t('plan_usd');
 }
 function addDays(d, n){
   const x = new Date(d + 'T12:00:00');
@@ -339,10 +480,10 @@ function expiryLine(c){
   if(c.planType !== 'days' || !c.subDate) return '';
   const end = addDays(c.subDate, planQty(c));
   const left = Math.round((Date.parse(end) - Date.parse(today())) / 86400000);
-  return `<div class="muted">⏳ ينتهي ${end} (${left >= 0 ? 'باقي ' + left + ' يوم' : 'منتهي منذ ' + (-left) + ' يوم'})</div>`;
+  const txt = left >= 0 ? `${t('left')} ${left} ${t('days')}` : `${t('expired')} ${-left} ${t('days')}`;
+  return `<div class="muted">⏳ ${t('expires')} ${end} (${txt})</div>`;
 }
 function waPhone(p){ let d = String(p||'').replace(/\D/g,''); if(d.startsWith('00')) d = d.slice(2); return d; }
-const DEFAULT_LATE = 'مرحباً {name}، نلاحظ أنه لم يصلنا تسديد اشتراكك ({plan})، والمبلغ المتأخر عليك {amount}. يرجى التسديد في أقرب وقت. شكراً لك.';
 function msgFor(c, b, kind){
   const tpl = kind === 'late' ? (db.tplLate || DEFAULT_LATE) : (db.tpl || DEFAULT_TPL);
   return tpl.replace(/\{name\}/g, () => c.name).replace(/\{amount\}/g, () => fmt(b)).replace(/\{gb\}/g, () => planQty(c) || '').replace(/\{plan\}/g, () => planText(c));
@@ -350,9 +491,13 @@ function msgFor(c, b, kind){
 function waLink(c, b, kind){
   return `https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(msgFor(c, b, kind))}`;
 }
+function quickPaidThisMonth(c){
+  return db.tx.some(t => t.cid === c.id && t.type === 'pay' && (t.note || '').startsWith(NOTE_SUB + ' ' + thisMonth()));
+}
 
 /* ---------- التنقل ---------- */
 function show(v){
+  view = v;
   ['customers','debts','reports','settings','detail'].forEach(x => $('#v-'+x).classList.toggle('hidden', x !== v));
   const tab = v === 'detail' ? 'customers' : v;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
@@ -371,12 +516,12 @@ function renderCustomers(){
   const owing = all.filter(r => r.b > 0);
   const collected = db.tx.filter(t => t.type === 'pay' && t.date.startsWith(m)).reduce((s,t) => s + t.amt, 0);
   $('#stats').innerHTML = `
-    <div class="stat"><div class="l">عدد الزبائن</div><div class="v">${db.customers.length}</div></div>
-    <div class="stat"><div class="l">عليهم مستحقات</div><div class="v owe">${owing.length}</div></div>
-    <div class="stat"><div class="l">إجمالي المستحقات</div><div class="v owe">${fmt(owing.reduce((s,r) => s + r.b, 0))}</div></div>
-    <div class="stat"><div class="l">محصّل هذا الشهر</div><div class="v paid">${fmt(collected)}</div></div>`;
+    <div class="stat"><div class="l">${t('s_customers')}</div><div class="v">${db.customers.length}</div></div>
+    <div class="stat red"><div class="l">${t('s_owing')}</div><div class="v owe">${owing.length}</div></div>
+    <div class="stat red"><div class="l">${t('s_due')}</div><div class="v owe">${fmt(owing.reduce((s,r) => s + r.b, 0))}</div></div>
+    <div class="stat green"><div class="l">${t('s_collected')}</div><div class="v paid">${fmt(collected)}</div></div>`;
 
-  const labels = {all:'الكل', owe:'عليه', paid:'مسدد', credit:'له رصيد', late:'متأخر'};
+  const labels = {all:t('f_all'), owe:t('f_owe'), paid:t('f_paid'), credit:t('f_credit'), late:t('f_late')};
   const counts = {
     all: all.length,
     owe: owing.length,
@@ -396,24 +541,24 @@ function renderCustomers(){
     if(filt === 'late') return isLate(r.c, r.b);
     return true;
   };
-  const rows = all.filter(pass).sort((a,b) => b.b - a.b || a.c.name.localeCompare(b.c.name,'ar'));
+  const rows = all.filter(pass).sort((a,b) => b.b - a.b || a.c.name.localeCompare(b.c.name));
   $('#custList').innerHTML = rows.length
     ? rows.map(r => {
         const lp = lastPay(r.c.id);
         return `<div class="item" data-id="${r.c.id}">
           ${avatar(r.c.name)}
           <div class="main">
-            <div class="name">${esc(r.c.name)} ${isLate(r.c, r.b) ? '<span class="pill late">متأخر</span>' : ''}</div>
-            <div class="meta">${esc(planText(r.c))} · ${esc(r.c.phone || 'بدون رقم')} · ${lp ? 'آخر دفعة ' + lp : 'ما دفع بعد'}</div>
+            <div class="name">${esc(r.c.name)} ${isLate(r.c, r.b) ? `<span class="pill late">${t('late_pill')}</span>` : ''}</div>
+            <div class="meta">${esc(planText(r.c))} · ${esc(r.c.phone || t('no_phone'))} · ${lp ? t('last_pay') + ' ' + lp : t('never_paid')}</div>
           </div>
           <div class="end">${balTag(r.b)}</div>
         </div>`;
       }).join('')
-    : '<div class="card muted" style="text-align:center">لا يوجد زبائن بهذا الفلتر.</div>';
+    : `<div class="card muted" style="text-align:center">${t('no_match')}</div>`;
 }
 
 function openCust(c){
-  $('#mCustTitle').textContent = c ? 'تعديل زبون' : 'زبون جديد';
+  $('#mCustTitle').textContent = c ? t('title_edit') : t('title_new');
   $('#cId').value = c ? c.id : '';
   $('#cName').value = c ? c.name : '';
   $('#cPhone').value = c ? (c.phone||'') : '';
@@ -426,13 +571,18 @@ function openCust(c){
   $('#mCust').classList.add('open');
   setTimeout(() => $('#cName').focus(), 50);
 }
+function syncType(){
+  const k = $('#cType').value;
+  $('#cQtyWrap').classList.toggle('hidden', k === 'usd');
+  $('#cQtyLbl').textContent = k === 'days' ? t('qty_days') : t('qty_gb');
+}
 
 function saveCust(){
   const name = $('#cName').value.trim();
-  if(!name){ toast('اكتب اسم الزبون'); return; }
+  if(!name){ toast(t('need_name')); return; }
   const planType = $('#cType').value;
   const qty = num($('#cQty').value);
-  if(planType !== 'usd' && !(qty > 0)){ toast(planType === 'days' ? 'اكتب عدد الأيام' : 'اكتب عدد الجيجا'); return; }
+  if(planType !== 'usd' && !(qty > 0)){ toast(planType === 'days' ? t('need_days') : t('need_gb')); return; }
   const data = {
     name,
     phone: $('#cPhone').value.trim(),
@@ -452,39 +602,39 @@ function saveCust(){
     const nc = {id:newId, ...data, created:Date.now(), lastBilled: data.subDate.slice(0,7)};
     db.customers.push(nc);
     if(nc.monthly > 0){
-      db.tx.push({id:uid(), cid:newId, type:'charge', amt:nc.monthly, date:nc.subDate, note:'اشتراك · ' + planText(nc), ts:Date.now()});
+      db.tx.push({id:uid(), cid:newId, type:'charge', amt:nc.monthly, date:nc.subDate, note:NOTE_SUB + ' · ' + planText(nc), ts:Date.now()});
     }
   }
   save();
   $('#mCust').classList.remove('open');
   renderAll();
   if(newId) openDetail(newId);
-  toast('تم الحفظ');
+  toast(t('saved'));
 }
 
 function delCust(){
   const c = cust(curId);
   if(!c) return;
-  if(!confirm(`حذف الزبون "${c.name}" وكل حركاته؟ لا يمكن التراجع.`)) return;
+  if(!confirm(t('del_cust_q', c.name))) return;
   db.customers = db.customers.filter(x => x.id !== c.id);
-  db.tx = db.tx.filter(t => t.cid !== c.id);
+  db.tx = db.tx.filter(x => x.cid !== c.id);
   save();
   show('customers');
-  toast('تم الحذف');
+  toast(t('deleted'));
 }
 
 function billAll(){
   const m = thisMonth();
   const targets = db.customers.filter(c => c.monthly > 0 && c.lastBilled !== m);
-  if(!targets.length){ toast('كل الاشتراكات محصّلة لهذا الشهر'); return; }
-  if(!confirm(`إضافة فاتورة اشتراك ${m} لـ ${targets.length} زبون؟`)) return;
+  if(!targets.length){ toast(t('all_billed')); return; }
+  if(!confirm(t('bill_q', m, targets.length))) return;
   targets.forEach(c => {
-    db.tx.push({id:uid(), cid:c.id, type:'charge', amt:c.monthly, date:today(), note:'اشتراك ' + m, ts:Date.now()});
+    db.tx.push({id:uid(), cid:c.id, type:'charge', amt:c.monthly, date:today(), note:NOTE_SUB + ' ' + m, ts:Date.now()});
     c.lastBilled = m;
   });
   save();
   renderAll();
-  toast(`تم تحصيل ${targets.length} اشتراك`);
+  toast(t('billed', targets.length));
 }
 
 /* ---------- تفاصيل الزبون ---------- */
@@ -494,60 +644,61 @@ function renderDetail(){
   const c = cust(curId);
   if(!c){ show('customers'); return; }
   const b = balance(c.id);
+  const heroCls = b > 0 ? 'due' : b < 0 ? 'cred' : 'ok';
   $('#detHead').innerHTML = `
     <div class="row" style="flex-wrap:nowrap;gap:12px">
       ${avatar(c.name, 56)}
       <div style="flex:1;min-width:0">
         <div class="big" style="font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
-        <div class="muted">${esc(c.phone || 'بدون رقم')}</div>
-        <div class="muted">📶 ${esc(planText(c))} · ${fmt(c.monthly)} / شهر</div>
+        <div class="muted">${esc(c.phone || t('no_phone'))}</div>
+        <div class="muted">📶 ${esc(planText(c))} · ${fmt(c.monthly)} ${t('per_month')}</div>
         ${expiryLine(c)}
-        ${c.subDate ? `<div class="muted">📅 مشتركة منذ ${c.subDate} (${daysSince(c.subDate)} يوم)</div>` : ''}
+        ${c.subDate ? `<div class="muted">📅 ${t('since')} ${c.subDate} (${daysSince(c.subDate)} ${t('days')})</div>` : ''}
         ${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}
       </div>
     </div>
-    <div style="margin-top:14px;padding:12px;border-radius:12px;background:${b > 0 ? '#fef2f2' : b < 0 ? '#f0fdf4' : '#f5f7fb'}">
-      <div class="muted">${b > 0 ? 'المبلغ المستحق' : b < 0 ? 'رصيد له عندنا' : 'مسدد ✓'}</div>
+    <div class="hero ${heroCls}">
+      <div class="muted">${b > 0 ? t('due_label') : b < 0 ? t('credit_label') : t('settled')}</div>
       <div class="big ${b > 0 ? 'owe' : 'paid'}">${fmt(Math.abs(b))}</div>
     </div>`;
   $('#aWa').disabled = !c.phone;
-  const paidQuick = db.tx.some(t => t.cid === c.id && t.type === 'pay' && (t.note || '').startsWith('اشتراك ' + thisMonth()));
+  const paidQuick = quickPaidThisMonth(c);
   $('#aQuick').disabled = !(c.monthly > 0) || paidQuick;
   $('#aPay').disabled = b <= 0;
-  $('#aQuick').querySelector('.ic').nextSibling.textContent = paidQuick ? 'اشتراك هذا الشهر مدفوع' : 'دفع الاشتراك';
+  $('#aQuick .lbl').textContent = paidQuick ? t('act_quick_done') : t('act_quick');
 
-  const list = db.tx.filter(t => t.cid === c.id).sort((a,b) => a.date.localeCompare(b.date) || a.ts - b.ts);
+  const list = db.tx.filter(x => x.cid === c.id).sort((a,b) => a.date.localeCompare(b.date) || a.ts - b.ts);
   let run = 0;
-  const rows = list.map(t => { run += t.type === 'charge' ? t.amt : -t.amt; return {t, run}; }).reverse();
+  const rows = list.map(x => { run += x.type === 'charge' ? x.amt : -x.amt; return {x, run}; }).reverse();
   $('#histList').innerHTML = rows.length
-    ? rows.map(({t, run}) => `
-      <div class="tx">
+    ? rows.map(({x, run}) => `
+      <div class="hist-row">
         <div>
-          ${t.type === 'charge'
-            ? '<span class="tag">فاتورة</span>'
-            : `<span class="tag pay">دفعة · ${esc(t.channel || 'كاش')}</span>`}
-          <span class="muted">${t.date}</span>
-          ${t.note ? `<div class="muted">${esc(t.note)}</div>` : ''}
-          <div class="muted">الرصيد بعدها: ${fmt(run)}</div>
+          ${x.type === 'charge'
+            ? `<span class="tag">${t('tag_invoice')}</span>`
+            : `<span class="tag pay">${t('tag_pay')} · ${esc(x.channel === 'كاش' ? t('cash') : (x.channel || t('cash')))}</span>`}
+          <span class="muted">${x.date}</span>
+          ${x.note ? `<div class="muted">${esc(x.note)}</div>` : ''}
+          <div class="muted">${t('bal_after')}: ${fmt(run)}</div>
         </div>
         <div class="row" style="flex:none;gap:6px">
-          <b class="${t.type === 'charge' ? 'owe' : 'paid'}">${t.type === 'charge' ? '+' : '-'}${fmt(t.amt)}</b>
-          <button class="small danger noprint" data-del="${t.id}">×</button>
+          <b class="${x.type === 'charge' ? 'owe' : 'paid'}">${x.type === 'charge' ? '+' : '-'}${fmt(x.amt)}</b>
+          <button class="small danger noprint" data-del="${x.id}">×</button>
         </div>
       </div>`).join('')
-    : '<div class="muted">لا توجد حركات بعد.</div>';
+    : `<div class="muted">${t('hist_empty')}</div>`;
 }
 
 function delTx(id){
-  if(!confirm('حذف هذه الحركة؟')) return;
-  db.tx = db.tx.filter(t => t.id !== id);
+  if(!confirm(t('del_tx_q'))) return;
+  db.tx = db.tx.filter(x => x.id !== id);
   save();
   renderAll();
 }
 
 /* ---------- الدفعات والفواتير ---------- */
 function fillChannels(){
-  const s = new Set(db.tx.filter(t => t.type === 'pay' && t.channel && t.channel !== 'كاش').map(t => t.channel));
+  const s = new Set(db.tx.filter(x => x.type === 'pay' && x.channel && x.channel !== 'كاش').map(x => x.channel));
   $('#chanList').innerHTML = [...s].map(x => `<option value="${esc(x)}">`).join('');
 }
 function toggleChan(){
@@ -555,9 +706,9 @@ function toggleChan(){
 }
 function openTx(type, amount, note){
   if(!cust(curId)) return;
-  if(type === 'pay' && balance(curId) <= 0){ toast('الحساب مسدد، ما في شي للدفع'); return; }
+  if(type === 'pay' && balance(curId) <= 0){ toast(t('settled_msg')); return; }
   txType = type;
-  $('#mTxTitle').textContent = type === 'pay' ? 'تسجيل دفعة' : 'فاتورة يدوية';
+  $('#mTxTitle').textContent = type === 'pay' ? t('title_pay') : t('title_charge');
   $('#tAmt').value = amount || '';
   $('#tDate').value = today();
   $('#tNote').value = note || '';
@@ -571,9 +722,9 @@ function openTx(type, amount, note){
 }
 function saveTx(){
   const amt = num($('#tAmt').value);
-  if(!(amt > 0)){ toast('اكتب مبلغ صحيح'); return; }
-  if(txType === 'pay' && balance(curId) <= 0){ toast('الحساب مسدد، ما في شي للدفع'); $('#mTx').classList.remove('open'); return; }
-  const t = {
+  if(!(amt > 0)){ toast(t('need_amount')); return; }
+  if(txType === 'pay' && balance(curId) <= 0){ toast(t('settled_msg')); $('#mTx').classList.remove('open'); return; }
+  const x = {
     id: uid(), cid: curId, type: txType, amt,
     date: $('#tDate').value || today(),
     note: $('#tNote').value.trim(),
@@ -581,14 +732,14 @@ function saveTx(){
   };
   if(txType === 'pay'){
     const m = $('#tMethod').value;
-    t.method = m;
-    t.channel = m === 'كاش' ? 'كاش' : ($('#tChan').value.trim() || 'حوالة (بدون مكان)');
+    x.method = m;
+    x.channel = m === 'كاش' ? 'كاش' : ($('#tChan').value.trim() || t('transfer_no_place'));
   }
-  db.tx.push(t);
+  db.tx.push(x);
   save();
   $('#mTx').classList.remove('open');
   renderAll();
-  toast(txType === 'pay' ? 'تم تسجيل الدفعة' : 'تمت إضافة الفاتورة');
+  toast(txType === 'pay' ? t('pay_saved') : t('inv_saved'));
 }
 
 /* ---------- المستحقات ---------- */
@@ -598,48 +749,48 @@ function renderDebts(){
   const sent = rows.filter(r => r.c.lastSent === today()).length;
   $('#debtList').innerHTML = `
     <div class="stats">
-      <div class="stat"><div class="l">إجمالي المستحقات</div><div class="v owe">${fmt(total)}</div></div>
-      <div class="stat"><div class="l">أرسلت اليوم</div><div class="v">${sent} / ${rows.length}</div></div>
+      <div class="stat red"><div class="l">${t('debt_total')}</div><div class="v owe">${fmt(total)}</div></div>
+      <div class="stat green"><div class="l">${t('sent_today')}</div><div class="v">${sent} / ${rows.length}</div></div>
     </div>
-    <div class="muted" style="margin:0 2px 10px">اضغط واتساب بجانب الزبون: يفتح الرسالة جاهزة، وأنت بتضغط إرسال.</div>` +
+    <div class="muted" style="margin:0 2px 10px">${t('debts_hint')}</div>` +
     (rows.length
       ? rows.map(r => `<div class="item" data-id="${r.c.id}">
           ${avatar(r.c.name)}
           <div class="main">
             <div class="name">${esc(r.c.name)}</div>
-            <div class="meta">${esc(r.c.phone || 'بدون رقم')}</div>
+            <div class="meta">${esc(r.c.phone || t('no_phone'))}</div>
           </div>
           <div class="end" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
             <span class="owe">${fmt(r.b)}</span>
             <div class="row" style="gap:6px;justify-content:flex-end">
-              ${r.c.phone ? `<a class="wabtn" href="${waLink(r.c, r.b)}" target="_blank" rel="noopener" data-wa="${r.c.id}">${r.c.lastSent === today() ? '✓ أرسلت' : 'واتساب'}</a>` : ''}
-              <button class="small" data-copy="${r.c.id}">نسخ</button>
+              ${r.c.phone ? `<a class="wabtn" href="${waLink(r.c, r.b)}" target="_blank" rel="noopener" data-wa="${r.c.id}">${r.c.lastSent === today() ? t('wa_sent') : t('wa')}</a>` : ''}
+              <button class="small" data-copy="${r.c.id}">${t('copy')}</button>
             </div>
           </div>
         </div>`).join('')
-      : '<div class="card muted" style="text-align:center">لا توجد مستحقات. ممتاز! 🎉</div>');
+      : `<div class="card muted" style="text-align:center">${t('no_debts')}</div>`);
 }
 async function copyReminder(id){
   const c = cust(id), b = balance(id);
   const msg = msgFor(c, b);
   try{
     await navigator.clipboard.writeText(msg);
-    toast('تم نسخ رسالة التذكير');
+    toast(t('copied'));
   }catch(e){
-    prompt('انسخ الرسالة:', msg);
+    prompt(t('copy_prompt'), msg);
   }
 }
 
 /* ---------- التقارير ---------- */
 function renderReports(){
   const m = $('#rMonth').value || thisMonth();
-  const inM = (t, mm) => t.date.startsWith(mm);
-  const pays = db.tx.filter(t => t.type === 'pay' && inM(t, m));
-  const bills = db.tx.filter(t => t.type === 'charge' && inM(t, m));
-  const collected = pays.reduce((s,t) => s + t.amt, 0);
-  const billed = bills.reduce((s,t) => s + t.amt, 0);
+  const inM = (x, mm) => x.date.startsWith(mm);
+  const pays = db.tx.filter(x => x.type === 'pay' && inM(x, m));
+  const bills = db.tx.filter(x => x.type === 'charge' && inM(x, m));
+  const collected = pays.reduce((s,x) => s + x.amt, 0);
+  const billed = bills.reduce((s,x) => s + x.amt, 0);
   const ch = {};
-  pays.forEach(t => { const k = t.channel || 'كاش'; ch[k] = (ch[k] || 0) + t.amt; });
+  pays.forEach(x => { const k = x.channel || 'كاش'; ch[k] = (ch[k] || 0) + x.amt; });
   const chRows = Object.entries(ch).sort((a,b) => b[1] - a[1]);
   const bals = db.customers.map(c => balance(c.id));
   const owed = bals.filter(b => b > 0).reduce((s,b) => s + b, 0);
@@ -647,31 +798,31 @@ function renderReports(){
   const credit = bals.filter(b => b < 0).reduce((s,b) => s - b, 0);
 
   const months = [-5,-4,-3,-2,-1,0].map(k => shiftMonth(m, k));
-  const vals = months.map(mm => db.tx.filter(t => t.type === 'pay' && inM(t, mm)).reduce((s,t) => s + t.amt, 0));
+  const vals = months.map(mm => db.tx.filter(x => x.type === 'pay' && inM(x, mm)).reduce((s,x) => s + x.amt, 0));
   const max = Math.max(1, ...vals);
 
   $('#repBox').innerHTML = `
     <div class="stats">
-      <div class="stat"><div class="l">المُحصَّل هذا الشهر</div><div class="v paid">${fmt(collected)}</div></div>
-      <div class="stat"><div class="l">الفواتير هذا الشهر</div><div class="v">${fmt(billed)}</div></div>
-      <div class="stat"><div class="l">إجمالي المستحقات الآن</div><div class="v owe">${fmt(owed)}</div><div class="muted">${debtors} زبون</div></div>
-      <div class="stat"><div class="l">أرصدة لصالح الزبائن</div><div class="v">${fmt(credit)}</div></div>
+      <div class="stat green"><div class="l">${t('collected_m')}</div><div class="v paid">${fmt(collected)}</div></div>
+      <div class="stat"><div class="l">${t('billed_m')}</div><div class="v">${fmt(billed)}</div></div>
+      <div class="stat red"><div class="l">${t('due_now')}</div><div class="v owe">${fmt(owed)}</div><div class="n">${debtors} ${t('n_customers')}</div></div>
+      <div class="stat"><div class="l">${t('credit_total')}</div><div class="v">${fmt(credit)}</div></div>
     </div>
     <div class="card">
-      <h3 style="margin:0 0 4px">التحصيل آخر 6 أشهر</h3>
+      <h3 style="margin:0 0 4px">${t('chart6')}</h3>
       <div class="chart">${months.map((mm, i) => `
         <div class="c"><b>${vals[i] ? Math.round(vals[i]).toLocaleString('en-US') : ''}</b>
         <i style="height:${Math.max(3, vals[i] / max * 100)}%"></i><span>${mm.slice(5)}</span></div>`).join('')}</div>
     </div>
     <div class="card">
-      <h3 style="margin:0 0 4px">التحصيل حسب المكان</h3>
+      <h3 style="margin:0 0 4px">${t('by_place')}</h3>
       ${chRows.length
         ? chRows.map(([k,v]) => `
           <div class="hb">
-            <div class="t"><span>${esc(k)}</span><b>${fmt(v)} · ${Math.round(v / collected * 100)}%</b></div>
+            <div class="t"><span>${esc(k === 'كاش' ? t('cash') : k)}</span><b>${fmt(v)} · ${Math.round(v / collected * 100)}%</b></div>
             <div class="bar"><i style="width:${v / collected * 100}%"></i></div>
           </div>`).join('')
-        : '<div class="muted">لا توجد دفعات في هذا الشهر.</div>'}
+        : `<div class="muted">${t('no_pays')}</div>`}
     </div>`;
 }
 
@@ -693,8 +844,10 @@ function renderAll(){
 
 /* ---------- الأحداث ---------- */
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.v));
+$('#langBtn').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
 $('#search').oninput = renderCustomers;
 $('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ filt = b.dataset.f; renderCustomers(); } };
+
 /* زر "+ زبون": يفتح جهات الاتصال مباشرة، وبعد الاختيار يتعبّى الاسم والرقم بالنموذج */
 const hasContacts = 'contacts' in navigator && 'ContactsManager' in window;
 $('#btnNewCust').onclick = () => {
@@ -707,51 +860,13 @@ $('#btnNewCust').onclick = () => {
     }
   }).catch(e => {
     openCust(null);
-    if(e.name !== 'AbortError') toast('تعذّر فتح جهات الاتصال');
+    if(e.name !== 'AbortError') toast(t('contacts_fail'));
   });
 };
-$('#btnBillAll').onclick = billAll;
-$('#custList').onclick = e => { const el = e.target.closest('.item'); if(el) openDetail(el.dataset.id); };
-$('#debtList').onclick = e => {
-  const wa = e.target.closest('[data-wa]');
-  if(wa){ const c = cust(wa.dataset.wa); if(c){ c.lastSent = today(); save(); setTimeout(renderDebts, 400); } return; }
-  const cp = e.target.closest('[data-copy]');
-  if(cp){ e.stopPropagation(); copyReminder(cp.dataset.copy); return; }
-  const el = e.target.closest('.item'); if(el) openDetail(el.dataset.id);
-};
-$('#btnBack').onclick = () => show('customers');
-$('#aPay').onclick = () => {
-  openTx('pay', '');
-};
-$('#aCharge').onclick = () => openTx('charge', '');
-const quickPaidThisMonth = (c) => db.tx.some(t => t.cid === c.id && t.type === 'pay' && (t.note || '').startsWith('اشتراك ' + thisMonth()));
-$('#aQuick').onclick = () => {
-  const c = cust(curId);
-  if(quickPaidThisMonth(c)){ toast('دفع اشتراك هذا الشهر مسجّل مسبقاً'); return; }
-  openTx('pay', c.monthly || '', 'اشتراك ' + thisMonth());
-};
-$('#aWa').onclick = () => {
-  const c = cust(curId);
-  if(!c || !c.phone){ toast('أضف رقم الواتساب أولاً'); return; }
-  c.lastSent = today();
-  save();
-  const bal = balance(c.id);
-  window.open(waLink(c, bal, bal > 0 ? 'late' : 'std'), '_blank');
-  renderDetail();
-};
-$('#btnEdit').onclick = () => openCust(cust(curId));
-$('#btnDelCust').onclick = delCust;
-$('#btnPrint').onclick = () => window.print();
-$('#histList').onclick = e => { const b = e.target.closest('[data-del]'); if(b) delTx(b.dataset.del); };
-$('#tMethod').onchange = toggleChan;
-$('#tSave').onclick = saveTx;
-$('#tCancel').onclick = () => $('#mTx').classList.remove('open');
-$('#cSave').onclick = saveCust;
 
-/* ---------- اختيار من جهات الاتصال (أندرويد/Chrome فقط) ---------- */
-/* استيراد دفعة وحدة: تختار أكثر من شخص من جهات الاتصال، وينضافوا زبائن */
-if(!('contacts' in navigator && 'ContactsManager' in window)) $('#btnImport').classList.add('hidden');
-$('#btnImport').onclick = async () => {
+/* زر "من الجهات": يستورد أكثر من شخص دفعة وحدة */
+if(!hasContacts) $('#btnContacts').classList.add('hidden');
+$('#btnContacts').onclick = async () => {
   try{
     const res = await navigator.contacts.select(['name', 'tel'], {multiple: true});
     if(!res || !res.length) return;
@@ -769,26 +884,55 @@ $('#btnImport').onclick = async () => {
     });
     save();
     renderAll();
-    toast(`انضاف ${added} زبون${skipped ? ' · تخطّى ' + skipped + ' (مكرر أو بدون اسم)' : ''}`);
+    toast(t('imported', added, skipped));
   }catch(e){
-    if(e.name !== 'AbortError') toast('تعذّر فتح جهات الاتصال');
+    if(e.name !== 'AbortError') toast(t('contacts_fail'));
   }
 };
 
+$('#btnBillAll').onclick = billAll;
+$('#custList').onclick = e => { const el = e.target.closest('.item'); if(el) openDetail(el.dataset.id); };
+$('#debtList').onclick = e => {
+  const wa = e.target.closest('[data-wa]');
+  if(wa){ const c = cust(wa.dataset.wa); if(c){ c.lastSent = today(); save(); setTimeout(renderDebts, 400); } return; }
+  const cp = e.target.closest('[data-copy]');
+  if(cp){ e.stopPropagation(); copyReminder(cp.dataset.copy); return; }
+  const el = e.target.closest('.item'); if(el) openDetail(el.dataset.id);
+};
+$('#btnBack').onclick = () => show('customers');
+$('#aPay').onclick = () => openTx('pay', '');
+$('#aCharge').onclick = () => openTx('charge', '');
+$('#aQuick').onclick = () => {
+  const c = cust(curId);
+  if(quickPaidThisMonth(c)){ toast(t('quick_dup')); return; }
+  openTx('pay', c.monthly || '', NOTE_SUB + ' ' + thisMonth());
+};
+$('#aWa').onclick = () => {
+  const c = cust(curId);
+  if(!c || !c.phone){ toast(t('wa_need_phone')); return; }
+  c.lastSent = today();
+  save();
+  const bal = balance(c.id);
+  window.open(waLink(c, bal, bal > 0 ? 'late' : 'std'), '_blank');
+  renderDetail();
+};
+$('#btnEdit').onclick = () => openCust(cust(curId));
+$('#btnDelCust').onclick = delCust;
+$('#btnPrint').onclick = () => window.print();
+$('#histList').onclick = e => { const b = e.target.closest('[data-del]'); if(b) delTx(b.dataset.del); };
+$('#tMethod').onchange = toggleChan;
+$('#tSave').onclick = saveTx;
+$('#tCancel').onclick = () => $('#mTx').classList.remove('open');
+$('#cSave').onclick = saveCust;
 $('#cCancel').onclick = () => $('#mCust').classList.remove('open');
+$('#cType').onchange = syncType;
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if(e.target === m) m.classList.remove('open'); });
 $('#rMonth').onchange = renderReports;
 $('#curInput').onchange = () => { db.currency = $('#curInput').value.trim() || '$'; save(); renderAll(); };
-$('#tplSave').onclick = () => { db.tpl = $('#tplInput').value.trim() || DEFAULT_TPL; save(); toast('تم حفظ نص الرسالة'); };
-$('#tplReset').onclick = () => { db.tpl = DEFAULT_TPL; save(); renderSettings(); toast('تمت الاستعادة'); };
-$('#tplLateSave').onclick = () => { db.tplLate = $('#tplLateInput').value.trim() || DEFAULT_LATE; save(); toast('تم حفظ نص التأخير'); };
-$('#tplLateReset').onclick = () => { db.tplLate = DEFAULT_LATE; save(); renderSettings(); toast('تمت الاستعادة'); };
-function syncType(){
-  const t = $('#cType').value;
-  $('#cQtyWrap').classList.toggle('hidden', t === 'usd');
-  $('#cQtyLbl').textContent = t === 'days' ? 'عدد الأيام' : 'عدد الجيجا';
-}
-$('#cType').onchange = syncType;
+$('#tplSave').onclick = () => { db.tpl = $('#tplInput').value.trim() || DEFAULT_TPL; save(); toast(t('saved_tpl')); };
+$('#tplReset').onclick = () => { db.tpl = DEFAULT_TPL; save(); renderSettings(); toast(t('restored')); };
+$('#tplLateSave').onclick = () => { db.tplLate = $('#tplLateInput').value.trim() || DEFAULT_LATE; save(); toast(t('saved_late')); };
+$('#tplLateReset').onclick = () => { db.tplLate = DEFAULT_LATE; save(); renderSettings(); toast(t('restored')); };
 $('#btnExport').onclick = () => {
   const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
@@ -797,7 +941,7 @@ $('#btnExport').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-$('#btnImport').onclick = () => $('#impFile').click();
+$('#btnImportFile').onclick = () => $('#impFile').click();
 $('#impFile').onchange = e => {
   const f = e.target.files[0];
   if(!f) return;
@@ -806,43 +950,43 @@ $('#impFile').onchange = e => {
     try{
       const d = JSON.parse(r.result);
       if(!Array.isArray(d.customers) || !Array.isArray(d.tx)) throw new Error('bad');
-      if(!confirm('استبدال كل البيانات الحالية بالنسخة المستوردة؟')) return;
+      if(!confirm(t('import_q'))) return;
       db = d;
       save();
       renderAll();
-      toast('تم الاستيراد');
+      toast(t('imported_ok'));
     }catch(err){
-      alert('ملف غير صالح');
+      alert(t('bad_file'));
     }
   };
   r.readAsText(f);
   e.target.value = '';
 };
 $('#btnReset').onclick = () => {
-  if(!confirm('مسح كل الزبائن والحركات نهائياً؟')) return;
-  if(!confirm('تأكيد أخير: لا يمكن التراجع. هل تريد المتابعة؟')) return;
-  db = {customers:[], tx:[], currency:db.currency, tpl:db.tpl};
+  if(!confirm(t('reset1'))) return;
+  if(!confirm(t('reset2'))) return;
+  db = {customers:[], tx:[], currency:db.currency, tpl:db.tpl, tplLate:db.tplLate};
   save();
   renderAll();
   show('customers');
-  toast('تم مسح البيانات');
+  toast(t('reset_done'));
 };
-
 $('#btnFixOld').onclick = () => {
-  const targets = db.customers.filter(c => c.monthly > 0 && !db.tx.some(t => t.cid === c.id && t.type === 'charge'));
-  if(!targets.length){ toast('ما في زبائن يحتاجوا تصحيح'); return; }
-  if(!confirm(`إضافة فاتورة اشتراك لـ ${targets.length} زبون؟`)) return;
+  const targets = db.customers.filter(c => c.monthly > 0 && !db.tx.some(x => x.cid === c.id && x.type === 'charge'));
+  if(!targets.length){ toast(t('fix_none')); return; }
+  if(!confirm(t('fix_q', targets.length))) return;
   targets.forEach(c => {
     const d = c.subDate || today();
-    db.tx.push({id:uid(), cid:c.id, type:'charge', amt:c.monthly, date:d, note:'اشتراك · ' + planText(c), ts:Date.now()});
+    db.tx.push({id:uid(), cid:c.id, type:'charge', amt:c.monthly, date:d, note:NOTE_SUB + ' · ' + planText(c), ts:Date.now()});
     if(!c.lastBilled) c.lastBilled = d.slice(0,7);
   });
   save();
   renderAll();
-  toast(`تم إضافة ${targets.length} فاتورة`);
+  toast(t('fix_done', targets.length));
 };
 
 $('#rMonth').value = thisMonth();
+applyStatic();
 renderAll();
 show('customers');
 
