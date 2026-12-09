@@ -76,7 +76,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:v
 .hero.due{background:linear-gradient(135deg,#fff1f2,#fee2e2)}
 .hero.ok{background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
 .hero.cred{background:linear-gradient(135deg,#eff6ff,#dbeafe)}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.actions{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 button.act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;font-size:12px;background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.08);border-radius:14px}
 button.act .ic{width:40px;height:40px;border-radius:50%;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:19px}
 .hist-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px dashed var(--line)}
@@ -145,6 +145,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
         <button class="act" id="aQuick"><span class="ic">✅</span><span class="lbl" data-i18n="act_quick"></span></button>
         <button class="act" id="aCharge"><span class="ic">🧾</span><span data-i18n="act_charge"></span></button>
         <button class="act" id="aWa"><span class="ic">💬</span><span data-i18n="act_wa"></span></button>
+        <button class="act" id="aRep"><span class="ic">📄</span><span data-i18n="act_report"></span></button>
       </div>
     </div>
     <div class="card">
@@ -340,7 +341,7 @@ ar: {
   f_all:'الكل', f_owe:'عليه', f_paid:'مسدد', f_credit:'له رصيد', f_late:'متأخر',
   s_customers:'عدد الزبائن', s_owing:'عليهم مستحقات', s_due:'إجمالي المستحقات', s_collected:'محصّل هذا الشهر',
   no_match:'لا يوجد زبائن بهذا الفلتر.', bill_month:'🧾 تحصيل اشتراكات هذا الشهر',
-  back:'رجوع', act_pay:'تسجيل دفعة', act_quick:'دفع الاشتراك', act_quick_done:'اشتراك هذا الشهر مدفوع', act_charge:'فاتورة يدوية', act_wa:'تذكير واتساب',
+  back:'رجوع', act_pay:'تسجيل دفعة', act_quick:'دفع الاشتراك', act_quick_done:'اشتراك هذا الشهر مدفوع', act_charge:'فاتورة يدوية', act_wa:'تذكير واتساب', act_report:'تقرير واتساب',
   hist:'سجل الحركات', hist_empty:'لا توجد حركات بعد.', print:'🖨️ طباعة الكشف', edit:'✏️ تعديل', del_cust:'🗑️ حذف الزبون',
   due_label:'المبلغ المستحق', credit_label:'رصيد له عندنا', settled:'مسدد ✓', no_phone:'بدون رقم', per_month:'/ شهر',
   since:'مشتركة منذ', days:'يوم', expires:'ينتهي', left:'باقي', expired:'منتهي منذ', last_pay:'آخر دفعة', never_paid:'ما دفع بعد',
@@ -399,7 +400,7 @@ en: {
   f_all:'All', f_owe:'Owing', f_paid:'Settled', f_credit:'Credit', f_late:'Late',
   s_customers:'Customers', s_owing:'Owing', s_due:'Total due', s_collected:'Collected this month',
   no_match:'No customers match this filter.', bill_month:'🧾 Bill this month\'s subscriptions',
-  back:'Back', act_pay:'Record payment', act_quick:'Pay subscription', act_quick_done:'Paid for this month', act_charge:'Manual invoice', act_wa:'WhatsApp reminder',
+  back:'Back', act_pay:'Record payment', act_quick:'Pay subscription', act_quick_done:'Paid for this month', act_charge:'Manual invoice', act_wa:'WhatsApp reminder', act_report:'WhatsApp report',
   hist:'Transactions', hist_empty:'No transactions yet.', print:'🖨️ Print statement', edit:'✏️ Edit', del_cust:'🗑️ Delete customer',
   due_label:'Amount due', credit_label:'Credit balance', settled:'Settled ✓', no_phone:'No number', per_month:'/ month',
   since:'Subscribed since', days:'days', expires:'Expires', left:'left', expired:'expired', last_pay:'Last payment', never_paid:'No payment yet',
@@ -1010,6 +1011,30 @@ $('#aQuick').onclick = () => {
   const c = cust(curId);
   if(quickPaidThisMonth(c)){ toast(t('quick_dup')); return; }
   openTx('pay', c.monthly || '', NOTE_SUB + ' ' + thisMonth());
+};
+/* تقرير الزبون: المفوتر والمدفوع والمتبقي (نص عربي ثابت للزبون) */
+function reportFor(c){
+  const charged = db.tx.filter(x => x.cid === c.id && x.type === 'charge').reduce((s,x) => s + num(x.amt), 0);
+  const paid = db.tx.filter(x => x.cid === c.id && x.type === 'pay').reduce((s,x) => s + num(x.amt), 0);
+  const b = charged - paid;
+  const lines = ['مرحباً ' + c.name + '،', 'تقرير حسابك مع بلال برو:'];
+  if(c.planType) lines.push('• الاشتراك: ' + planText(c));
+  lines.push('• إجمالي المفوتر: ' + fmt(charged));
+  lines.push('• المدفوع حتى الآن: ' + fmt(paid));
+  lines.push(b > 0 ? '• المتبقي عليك: ' + fmt(b) : b < 0 ? '• رصيدك عندنا: ' + fmt(-b) : '• حسابك مسدّد ✓');
+  lines.push('شكراً لتعاونك.');
+  return lines.join('\n');
+}
+$('#aRep').onclick = async () => {
+  const c = cust(curId);
+  if(!c) return;
+  const text = reportFor(c);
+  if(c.phone){
+    window.open('https://wa.me/' + waPhone(c.phone) + '?text=' + encodeURIComponent(text), '_blank');
+  } else {
+    try{ await navigator.clipboard.writeText(text); toast(t('copied')); }
+    catch(e){ prompt(t('copy_prompt'), text); }
+  }
 };
 $('#aWa').onclick = () => {
   const c = cust(curId);
