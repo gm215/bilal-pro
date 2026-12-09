@@ -206,7 +206,6 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 <div class="modal" id="mCust"><div class="box">
   <h3 id="mCustTitle" style="margin-top:0">زبون جديد</h3>
   <input type="hidden" id="cId">
-  <button id="cPick" type="button" style="width:100%;margin-top:4px">📇 اختيار من جهات الاتصال</button>
   <label>الاسم *</label><input id="cName">
   <label>رقم الواتساب بالصيغة الدولية (مثال: 963912345678)</label><input id="cPhone" inputmode="tel" placeholder="963912345678">
   <label>نوع الاشتراك</label>
@@ -696,7 +695,21 @@ function renderAll(){
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.v));
 $('#search').oninput = renderCustomers;
 $('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ filt = b.dataset.f; renderCustomers(); } };
-$('#btnNewCust').onclick = () => openCust(null);
+/* زر "+ زبون": يفتح جهات الاتصال مباشرة، وبعد الاختيار يتعبّى الاسم والرقم بالنموذج */
+const hasContacts = 'contacts' in navigator && 'ContactsManager' in window;
+$('#btnNewCust').onclick = () => {
+  if(!hasContacts){ openCust(null); return; }
+  navigator.contacts.select(['name', 'tel'], {multiple: false}).then(res => {
+    openCust(null);
+    if(res && res[0]){
+      if(res[0].name && res[0].name[0]) $('#cName').value = res[0].name[0];
+      if(res[0].tel && res[0].tel[0]) $('#cPhone').value = res[0].tel[0].replace(/[\s\-()]/g, '');
+    }
+  }).catch(e => {
+    openCust(null);
+    if(e.name !== 'AbortError') toast('تعذّر فتح جهات الاتصال');
+  });
+};
 $('#btnBillAll').onclick = billAll;
 $('#custList').onclick = e => { const el = e.target.closest('.item'); if(el) openDetail(el.dataset.id); };
 $('#debtList').onclick = e => {
@@ -736,7 +749,6 @@ $('#tCancel').onclick = () => $('#mTx').classList.remove('open');
 $('#cSave').onclick = saveCust;
 
 /* ---------- اختيار من جهات الاتصال (أندرويد/Chrome فقط) ---------- */
-if(!('contacts' in navigator && 'ContactsManager' in window)) $('#cPick').classList.add('hidden');
 /* استيراد دفعة وحدة: تختار أكثر من شخص من جهات الاتصال، وينضافوا زبائن */
 if(!('contacts' in navigator && 'ContactsManager' in window)) $('#btnImport').classList.add('hidden');
 $('#btnImport').onclick = async () => {
@@ -763,17 +775,6 @@ $('#btnImport').onclick = async () => {
   }
 };
 
-$('#cPick').onclick = async () => {
-  try{
-    const res = await navigator.contacts.select(['name', 'tel'], {multiple: false});
-    if(res && res[0]){
-      if(res[0].name && res[0].name[0]) $('#cName').value = res[0].name[0];
-      if(res[0].tel && res[0].tel[0]) $('#cPhone').value = res[0].tel[0].replace(/[\s\-()]/g, '');
-    }
-  }catch(e){
-    if(e.name !== 'AbortError') toast('تعذّر فتح جهات الاتصال');
-  }
-};
 $('#cCancel').onclick = () => $('#mCust').classList.remove('open');
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if(e.target === m) m.classList.remove('open'); });
 $('#rMonth').onchange = renderReports;
