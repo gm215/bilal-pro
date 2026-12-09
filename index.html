@@ -511,7 +511,9 @@ function renderDetail(){
       <div class="big ${b > 0 ? 'owe' : 'paid'}">${fmt(Math.abs(b))}</div>
     </div>`;
   $('#aWa').disabled = !c.phone;
-  $('#aQuick').disabled = !(c.monthly > 0);
+  const paidQuick = db.tx.some(t => t.cid === c.id && t.type === 'pay' && (t.note || '').startsWith('اشتراك ' + thisMonth()));
+  $('#aQuick').disabled = !(c.monthly > 0) || paidQuick;
+  $('#aQuick').querySelector('.ic').nextSibling.textContent = paidQuick ? 'اشتراك هذا الشهر مدفوع' : 'دفع الاشتراك';
 
   const list = db.tx.filter(t => t.cid === c.id).sort((a,b) => a.date.localeCompare(b.date) || a.ts - b.ts);
   let run = 0;
@@ -703,7 +705,12 @@ $('#debtList').onclick = e => {
 $('#btnBack').onclick = () => show('customers');
 $('#aPay').onclick = () => openTx('pay', '');
 $('#aCharge').onclick = () => openTx('charge', '');
-$('#aQuick').onclick = () => { const c = cust(curId); openTx('pay', c.monthly || '', 'اشتراك ' + thisMonth()); };
+const quickPaidThisMonth = (c) => db.tx.some(t => t.cid === c.id && t.type === 'pay' && (t.note || '').startsWith('اشتراك ' + thisMonth()));
+$('#aQuick').onclick = () => {
+  const c = cust(curId);
+  if(quickPaidThisMonth(c)){ toast('دفع اشتراك هذا الشهر مسجّل مسبقاً'); return; }
+  openTx('pay', c.monthly || '', 'اشتراك ' + thisMonth());
+};
 $('#aWa').onclick = () => {
   const c = cust(curId);
   if(!c || !c.phone){ toast('أضف رقم الواتساب أولاً'); return; }
