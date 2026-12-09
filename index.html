@@ -93,7 +93,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .hidden{display:none!important}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:20;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .ver{font-size:11px;opacity:.8}
-#authGate{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#3b82f6 100%);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#authGate,#lockGate{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#3b82f6 100%);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
 .auth-box{background:#fff;border-radius:22px;padding:24px 18px 18px;width:100%;max-width:380px;box-shadow:0 14px 40px rgba(0,0,0,.25);text-align:start}
 .auth-box h2{margin:12px 0 2px;font-size:20px;text-align:center}
 .auth-box .asub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:6px}
@@ -177,6 +177,11 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
       <div class="muted" data-i18n="acc_label"></div>
       <div id="accEmail" style="font-weight:700;margin:4px 0 10px;direction:ltr;text-align:start;word-break:break-all"></div>
       <button class="danger" id="btnLogout" data-i18n="auth_logout"></button>
+    </div>
+    <div class="card hidden" id="bioCard">
+      <h3 style="margin:0 0 4px" data-i18n="bio_title"></h3>
+      <p class="muted" data-i18n="bio_hint"></p>
+      <button class="primary" id="btnBio"></button>
     </div>
     <div class="card">
       <label data-i18n="currency"></label>
@@ -303,6 +308,17 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   </div>
 </div>
 
+<div id="lockGate" class="hidden">
+  <div class="auth-box">
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"><path d="M7 19a26 26 0 0 1 34 0"/><path d="M13 26a18 18 0 0 1 22 0"/><path d="M19 33a9 9 0 0 1 10 0"/></g><circle cx="24" cy="38" r="3.6" fill="#16a34a"/></svg></div>
+    <h2 data-i18n="app_name"></h2>
+    <div class="asub" data-i18n="lock_sub"></div>
+    <div id="lockErr" style="font-size:13px;min-height:20px;margin:10px 0;color:var(--red);text-align:center"></div>
+    <button class="primary" id="btnUnlock" style="width:100%" data-i18n="lock_btn"></button>
+    <div style="text-align:center;margin-top:12px"><button class="small" id="btnLockOut" data-i18n="auth_logout"></button></div>
+  </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -369,7 +385,11 @@ ar: {
   err_email:'الإيميل مش صحيح', err_pass:'كلمة السر لازم تكون 6 أحرف أو أكثر', err_wrong:'الإيميل أو كلمة السر غلط',
   err_exists:'هالإيميل مسجّل مسبقاً، سجّل دخول', err_many:'محاولات كتير، جرب بعد شوي',
   err_net:'ما في اتصال بالنت', err_other:'صار خطأ، جرب مرة ثانية', sync_err:'تعذّر الحفظ على السحابة، البيانات محفوظة على هذا الجهاز',
-  migrated:'تم رفع بياناتك القديمة على الحساب'
+  migrated:'تم رفع بياناتك القديمة على الحساب',
+  bio_title:'فتح التطبيق بالبصمة أو الوجه', bio_hint:'بعد التفعيل، بيطلب بصمة أو وجه الجهاز كل ما تفتح التطبيق على هالتلفون. (إعداد لكل جهاز)',
+  bio_on_btn:'تفعيل', bio_off_btn:'إلغاء القفل', bio_off_q:'إلغاء قفل البصمة على هالجهاز؟',
+  bio_on:'تم تفعيل القفل', bio_off:'تم إلغاء القفل', bio_fail:'ما قدرت أفعّل القفل. تأكد إن جهازك فيه بصمة أو وجه مفعّلين',
+  lock_sub:'افتح التطبيق بالبصمة أو الوجه', lock_btn:'فتح', lock_fail:'ما انفتح. جرّب مرة ثانية'
 },
 en: {
   app_name:'Bilal Pro', app_sub:'Internet service accounting', version:'Version',
@@ -424,7 +444,11 @@ en: {
   err_email:'Invalid email address', err_pass:'Password must be at least 6 characters', err_wrong:'Wrong email or password',
   err_exists:'This email is already registered. Sign in instead', err_many:'Too many attempts. Try again later',
   err_net:'No internet connection', err_other:'Something went wrong. Try again', sync_err:'Cloud sync failed. Data is saved on this device',
-  migrated:'Your existing data was uploaded to the account'
+  migrated:'Your existing data was uploaded to the account',
+  bio_title:'Unlock with fingerprint or face', bio_hint:'Once enabled, this device asks for fingerprint or face each time you open the app. (Per device)',
+  bio_on_btn:'Enable', bio_off_btn:'Turn off lock', bio_off_q:'Turn off the biometric lock on this device?',
+  bio_on:'Lock enabled', bio_off:'Lock turned off', bio_fail:'Could not enable the lock. Make sure fingerprint or face is set up on this device',
+  lock_sub:'Unlock with fingerprint or face', lock_btn:'Unlock', lock_fail:'Not unlocked. Try again'
 }
 };
 let lang = 'ar';
@@ -445,6 +469,7 @@ function applyStatic(){
   $('#optUsd').textContent = t('cur_usd');
   $('#aboutLbl').textContent = t('about', APP_VERSION);
   $('#aLang').textContent = t('lang_btn');
+  renderBio();
 }
 function setLang(l){
   lang = l;
@@ -1136,9 +1161,14 @@ function cloudInit(){
     $('#accEmail').textContent = u ? (u.email || '') : '';
     if(u){
       showGate(false);
+      lockCheck();
+      renderBio();
       startSync();
     } else {
       stopSync();
+      bioUnlocked = false;
+      $('#lockGate').classList.add('hidden');
+      renderBio();
       $('#authWait').classList.add('hidden');
       $('#authForm').classList.remove('hidden');
       showGate(true);
@@ -1178,6 +1208,63 @@ $('#btnLogout').onclick = async () => {
   await fbAuth.signOut();
   renderAll();
   show('customers');
+};
+
+/* ---------- قفل البصمة / الوجه (WebAuthn على الجهاز نفسه) ---------- */
+const BIO_KEY = 'bilal_bio';
+let bioUnlocked = false;
+function bioSupported(){ return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && location.hostname); }
+function bioGet(){ try{ return JSON.parse(localStorage.getItem(BIO_KEY)); }catch(e){ return null; } }
+function b64u(buf){ let s = ''; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64u(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function renderBio(){
+  $('#bioCard').classList.toggle('hidden', !(cloudOn && fbUser && bioSupported()));
+  $('#btnBio').textContent = bioGet() ? t('bio_off_btn') : t('bio_on_btn');
+}
+async function bioEnable(){
+  const cred = await navigator.credentials.create({publicKey: {
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    rp: {name: 'Bilal Pro', id: location.hostname},
+    user: {id: crypto.getRandomValues(new Uint8Array(16)), name: (fbUser && fbUser.email) || 'bilal-pro', displayName: 'Bilal Pro'},
+    pubKeyCredParams: [{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
+    authenticatorSelection: {authenticatorAttachment:'platform', userVerification:'required'},
+    timeout: 60000
+  }});
+  localStorage.setItem(BIO_KEY, JSON.stringify({id: b64u(cred.rawId)}));
+}
+async function bioVerify(){
+  const b = bioGet();
+  if(!b || !bioSupported()) return false;
+  try{
+    await navigator.credentials.get({publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rpId: location.hostname,
+      allowCredentials: [{type:'public-key', id: unb64u(b.id)}],
+      userVerification: 'required',
+      timeout: 60000
+    }});
+    return true;
+  }catch(e){ return false; }
+}
+async function lockTry(){
+  if(await bioVerify()){ bioUnlocked = true; $('#lockGate').classList.add('hidden'); }
+  else $('#lockErr').textContent = t('lock_fail');
+}
+function lockCheck(){
+  if(bioGet() && !bioUnlocked){ $('#lockGate').classList.remove('hidden'); lockTry(); }
+}
+$('#btnUnlock').onclick = lockTry;
+$('#btnLockOut').onclick = () => $('#btnLogout').click();
+$('#btnBio').onclick = async () => {
+  if(bioGet()){
+    if(!confirm(t('bio_off_q'))) return;
+    localStorage.removeItem(BIO_KEY);
+    toast(t('bio_off'));
+  } else {
+    try{ await bioEnable(); toast(t('bio_on')); }
+    catch(e){ toast(t('bio_fail')); }
+  }
+  renderBio();
 };
 
 $('#rMonth').value = thisMonth();
