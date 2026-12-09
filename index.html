@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بلال برو - محاسبة الإنترنت</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--muted:#6b7280;--brand:#2563eb;--red:#dc2626;--green:#16a34a;--line:#e5e7eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:var(--brand);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px}
+nav{display:flex;gap:6px;background:#fff;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:60px;z-index:4}
+nav .tab{flex:1}
+main{padding:12px;max-width:760px;margin:auto}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+button{font:inherit;border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:#e8edf7;color:var(--ink)}
+button.primary{background:var(--brand);color:#fff}
+button.good{background:var(--green);color:#fff}
+button.danger{background:var(--red);color:#fff}
+button.small{padding:4px 9px;font-size:13px}
+button.on{background:var(--brand);color:#fff}
+input,select{font:inherit;padding:9px;border:1px solid #cfd6e4;border-radius:8px;width:100%;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input,.row>select{flex:1 1 150px;width:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cust{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;background:#fff;border-radius:10px;margin-bottom:8px;cursor:pointer;border:1px solid var(--line)}
+.owe{color:var(--red);font-weight:bold}
+.paid{color:var(--green);font-weight:bold}
+.muted{color:var(--muted);font-size:13px}
+.big{font-size:26px;font-weight:bold}
+.tx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:6px;padding:2px 7px;font-size:12px}
+.tag.pay{background:#dcfce7;color:#166534}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:12px;z-index:10}
+.modal.open{display:flex}
+.modal .box{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:20}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>بلال برو</h1>
+    <div class="muted" style="color:#dbeafe">محاسبة خدمة الإنترنت</div>
+  </div>
+  <div class="muted" id="todayLbl" style="color:#dbeafe"></div>
+</header>
+
+<nav>
+  <button class="tab" data-v="customers">الزبائن</button>
+  <button class="tab" data-v="debts">المستحقات</button>
+  <button class="tab" data-v="reports">التقارير</button>
+  <button class="tab" data-v="settings">الإعدادات</button>
+</nav>
+
+<main>
+  <!-- الزبائن -->
+  <section id="v-customers">
+    <div class="card">
+      <input id="search" placeholder="ابحث بالاسم أو رقم الهاتف...">
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="btnNewCust">+ زبون جديد</button>
+        <button id="btnBillAll">تحصيل اشتراكات هذا الشهر</button>
+      </div>
+    </div>
+    <div id="custList"></div>
+  </section>
+
+  <!-- تفاصيل الزبون -->
+  <section id="v-detail" class="hidden">
+    <button id="btnBack">رجوع للقائمة</button>
+    <div class="card" id="detHead" style="margin-top:10px"></div>
+    <div class="card noprint">
+      <div class="row">
+        <button class="good" id="btnPay">+ تسجيل دفعة</button>
+        <button id="btnQuick">دفع الاشتراك الشهري</button>
+        <button id="btnCharge">+ فاتورة يدوية</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">سجل الحركات</h3>
+      <div id="histList"></div>
+    </div>
+    <div class="row noprint">
+      <button id="btnPrint">طباعة كشف الحساب</button>
+      <button id="btnEdit">تعديل البيانات</button>
+      <button class="danger" id="btnDelCust">حذف الزبون</button>
+    </div>
+  </section>
+
+  <!-- المستحقات -->
+  <section id="v-debts" class="hidden">
+    <div id="debtList"></div>
+  </section>
+
+  <!-- التقارير -->
+  <section id="v-reports" class="hidden">
+    <div class="card">
+      <label>الشهر</label>
+      <input type="month" id="rMonth">
+    </div>
+    <div id="repBox"></div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section id="v-settings" class="hidden">
+    <div class="card">
+      <label>رمز العملة (يظهر بعد المبلغ)</label>
+      <input id="curInput" value="$">
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">النسخ الاحتياطي</h3>
+      <p class="muted">البيانات محفوظة على هذا المتصفح فقط. صدّر نسخة احتياطية بشكل دوري حتى لا تضيع.</p>
+      <div class="row">
+        <button class="primary" id="btnExport">تصدير نسخة احتياطية</button>
+        <button id="btnImport">استيراد نسخة</button>
+      </div>
+      <input type="file" id="impFile" accept="application/json" style="display:none">
+    </div>
+    <div class="card">
+      <button class="danger" id="btnReset">مسح كل البيانات</button>
+    </div>
+  </section>
+</main>
+
+<!-- نافذة الزبون -->
+<div class="modal" id="mCust"><div class="box">
+  <h3 id="mCustTitle" style="margin-top:0">زبون جديد</h3>
+  <input type="hidden" id="cId">
+  <label>الاسم *</label><input id="cName">
+  <label>رقم الهاتف</label><input id="cPhone" inputmode="tel">
+  <label>قيمة الاشتراك الشهري</label><input id="cMonthly" type="number" min="0" step="any">
+  <label>ملاحظات</label><input id="cNotes">
+  <div class="row" style="margin-top:14px">
+    <button class="primary" id="cSave">حفظ</button>
+    <button id="cCancel">إلغاء</button>
+  </div>
+</div></div>
+
+<!-- نافذة الدفعة / الفاتورة -->
+<div class="modal" id="mTx"><div class="box">
+  <h3 id="mTxTitle" style="margin-top:0">تسجيل دفعة</h3>
+  <label>المبلغ *</label><input id="tAmt" type="number" min="0" step="any">
+  <label>التاريخ</label><input id="tDate" type="date">
+  <div id="tPayOnly">
+    <label>طريقة الدفع</label>
+    <select id="tMethod">
+      <option value="كاش">كاش (نقدي)</option>
+      <option value="حوالة">حوالة</option>
+    </select>
+    <div id="tChanWrap" class="hidden">
+      <label>الحوالة وصلت على (المكان)</label>
+      <input id="tChan" list="chanList" placeholder="مثال: شام كاش، بنك، وكيل...">
+      <datalist id="chanList"></datalist>
+    </div>
+  </div>
+  <label>ملاحظة</label><input id="tNote">
+  <div class="row" style="margin-top:14px">
+    <button class="primary" id="tSave">حفظ</button>
+    <button id="tCancel">إلغاء</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const KEY = 'bilal_pro_v1';
+let db = load();
+let curId = null;
+let txType = 'pay';
+
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if(d && Array.isArray(d.customers) && Array.isArray(d.tx)) return d;
+  }catch(e){}
+  return {customers:[], tx:[], currency:'$'};
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function today(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function thisMonth(){ return today().slice(0,7); }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function num(n){ return Number(n) || 0; }
+function fmt(n){ return (Math.round(num(n)*100)/100).toLocaleString('en-US') + ' ' + db.currency; }
+function cust(id){ return db.customers.find(c => c.id === id); }
+function balance(cid){
+  return db.tx.filter(t => t.cid === cid).reduce((s,t) => s + (t.type === 'charge' ? t.amt : -t.amt), 0);
+}
+function balTag(b){
+  if(b > 0) return `<span class="owe">عليه ${fmt(b)}</span>`;
+  if(b < 0) return `<span class="paid">له رصيد ${fmt(-b)}</span>`;
+  return `<span class="muted">مسدد ✓</span>`;
+}
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = 'none', 2200);
+}
+
+/* ---------- التنقل ---------- */
+function show(v){
+  ['customers','debts','reports','settings','detail'].forEach(x => $('#v-'+x).classList.toggle('hidden', x !== v));
+  const tab = v === 'detail' ? 'customers' : v;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
+  if(v === 'customers') renderCustomers();
+  if(v === 'debts') renderDebts();
+  if(v === 'reports') renderReports();
+  if(v === 'settings') renderSettings();
+  if(v === 'detail') renderDetail();
+  window.scrollTo(0,0);
+}
+
+/* ---------- الزبائن ---------- */
+function renderCustomers(){
+  const q = $('#search').value.trim().toLowerCase();
+  const rows = db.customers.map(c => ({c, b: balance(c.id)}))
+    .filter(r => !q || r.c.name.toLowerCase().includes(q) || (r.c.phone||'').includes(q))
+    .sort((a,b) => b.b - a.b || a.c.name.localeCompare(b.c.name,'ar'));
+  $('#custList').innerHTML = rows.length
+    ? rows.map(r => `<div class="cust" data-id="${r.c.id}">
+        <div><b>${esc(r.c.name)}</b>
+        <div class="muted">${esc(r.c.phone||'')} ${r.c.monthly ? '· اشتراك ' + fmt(r.c.monthly) : ''}</div></div>
+        <div>${balTag(r.b)}</div></div>`).join('')
+    : '<div class="card muted">لا يوجد زبائن بعد. اضغط "زبون جديد".</div>';
+}
+
+function openCust(c){
+  $('#mCustTitle').textContent = c ? 'تعديل زبون' : 'زبون جديد';
+  $('#cId').value = c ? c.id : '';
+  $('#cName').value = c ? c.name : '';
+  $('#cPhone').value = c ? (c.phone||'') : '';
+  $('#cMonthly').value = c && c.monthly ? c.monthly : '';
+  $('#cNotes').value = c ? (c.notes||'') : '';
+  $('#mCust').classList.add('open');
+  setTimeout(() => $('#cName').focus(), 50);
+}
+
+function saveCust(){
+  const name = $('#cName').value.trim();
+  if(!name){ toast('اكتب اسم الزبون'); return; }
+  const data = {
+    name,
+    phone: $('#cPhone').value.trim(),
+    monthly: num($('#cMonthly').value),
+    notes: $('#cNotes').value.trim()
+  };
+  const id = $('#cId').value;
+  let newId = null;
+  if(id){
+    Object.assign(cust(id), data);
+  }else{
+    newId = uid();
+    db.customers.push({id:newId, ...data, created:Date.now(), lastBilled:''});
+  }
+  save();
+  $('#mCust').classList.remove('open');
+  renderAll();
+  if(newId) openDetail(newId);
+  toast('تم الحفظ');
+}
+
+function delCust(){
+  const c = cust(curId);
+  if(!c) return;
+  if(!confirm(`حذف الزبون "${c.name}" وكل حركاته؟ لا يمكن التراجع.`)) return;
+  db.customers = db.customers.filter(x => x.id !== c.id);
+  db.tx = db.tx.filter(t => t.cid !== c.id);
+  save();
+  show('customers');
+  toast('تم الحذف');
+}
+
+function billAll(){
+  const m = thisMonth();
+  const targets = db.customers.filter(c => c.monthly > 0 && c.lastBilled !== m);
+  if(!targets.length){ toast('كل الاشتراكات محصّلة لهذا الشهر'); return; }
+  if(!confirm(`إضافة فاتورة اشتراك ${m} لـ ${targets.length} زبون؟`)) return;
+  targets.forEach(c => {
+    db.tx.push({id:uid(), cid:c.id, type:'charge', amt:c.monthly, date:today(), note:'اشتراك ' + m, ts:Date.now()});
+    c.lastBilled = m;
+  });
+  save();
+  renderAll();
+  toast(`تم تحصيل ${targets.length} اشتراك`);
+}
+
+/* ---------- تفاصيل الزبون ---------- */
+function openDetail(id){ curId = id; show('detail'); }
+
+function renderDetail(){
+  const c = cust(curId);
+  if(!c){ show('customers'); return; }
+  const b = balance(c.id);
+  $('#detHead').innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="big" style="font-size:22px">${esc(c.name)}</div>
+        <div class="muted">${esc(c.phone||'بدون رقم')} ${c.monthly ? '· الاشتراك الشهري ' + fmt(c.monthly) : ''}</div>
+        ${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}
+      </div>
+      <div style="text-align:left">
+        <div class="muted">${b > 0 ? 'المبلغ المستحق' : b < 0 ? 'رصيد له عندنا' : 'مسدد'}</div>
+        <div class="big ${b > 0 ? 'owe' : 'paid'}">${fmt(Math.abs(b))}</div>
+      </div>
+    </div>`;
+
+  const list = db.tx.filter(t => t.cid === c.id).sort((a,b) => a.date.localeCompare(b.date) || a.ts - b.ts);
+  let run = 0;
+  const rows = list.map(t => { run += t.type === 'charge' ? t.amt : -t.amt; return {t, run}; }).reverse();
+  $('#histList').innerHTML = rows.length
+    ? rows.map(({t, run}) => `
+      <div class="tx">
+        <div>
+          ${t.type === 'charge'
+            ? '<span class="tag">فاتورة</span>'
+            : `<span class="tag pay">دفعة · ${esc(t.channel||'كاش')}</span>`}
+          <span class="muted">${t.date}</span>
+          ${t.note ? `<div class="muted">${esc(t.note)}</div>` : ''}
+          <div class="muted">الرصيد بعدها: ${fmt(run)}</div>
+        </div>
+        <div class="row" style="flex:none;gap:6px">
+          <b class="${t.type === 'charge' ? 'owe' : 'paid'}">${t.type === 'charge' ? '+' : '-'}${fmt(t.amt)}</b>
+          <button class="small danger noprint" data-del="${t.id}">×</button>
+        </div>
+      </div>`).join('')
+    : '<div class="muted">لا توجد حركات بعد.</div>';
+}
+
+function delTx(id){
+  if(!confirm('حذف هذه الحركة؟')) return;
+  db.tx = db.tx.filter(t => t.id !== id);
+  save();
+  renderAll();
+}
+
+/* ---------- الدفعات والفواتير ---------- */
+function fillChannels(){
+  const s = new Set(db.tx.filter(t => t.type === 'pay' && t.channel && t.channel !== 'كاش').map(t => t.channel));
+  $('#chanList').innerHTML = [...s].map(x => `<option value="${esc(x)}">`).join('');
+}
+function toggleChan(){
+  $('#tChanWrap').classList.toggle('hidden', $('#tMethod').value !== 'حوالة');
+}
+function openTx(type, amount, note){
+  if(!cust(curId)) return;
+  txType = type;
+  $('#mTxTitle').textContent = type === 'pay' ? 'تسجيل دفعة' : 'فاتورة يدوية';
+  $('#tAmt').value = amount || '';
+  $('#tDate').value = today();
+  $('#tNote').value = note || '';
+  $('#tMethod').value = 'كاش';
+  $('#tChan').value = '';
+  $('#tPayOnly').style.display = type === 'pay' ? 'block' : 'none';
+  fillChannels();
+  toggleChan();
+  $('#mTx').classList.add('open');
+  setTimeout(() => $('#tAmt').focus(), 50);
+}
+function saveTx(){
+  const amt = num($('#tAmt').value);
+  if(!(amt > 0)){ toast('اكتب مبلغ صحيح'); return; }
+  const t = {
+    id: uid(), cid: curId, type: txType, amt,
+    date: $('#tDate').value || today(),
+    note: $('#tNote').value.trim(),
+    ts: Date.now()
+  };
+  if(txType === 'pay'){
+    const m = $('#tMethod').value;
+    t.method = m;
+    t.channel = m === 'كاش' ? 'كاش' : ($('#tChan').value.trim() || 'حوالة (بدون مكان)');
+  }
+  db.tx.push(t);
+  save();
+  $('#mTx').classList.remove('open');
+  renderAll();
+  toast(txType === 'pay' ? 'تم تسجيل الدفعة' : 'تمت إضافة الفاتورة');
+}
+
+/* ---------- المستحقات ---------- */
+function renderDebts(){
+  const rows = db.customers.map(c => ({c, b: balance(c.id)})).filter(r => r.b > 0).sort((a,b) => b.b - a.b);
+  const total = rows.reduce((s,r) => s + r.b, 0);
+  $('#debtList').innerHTML =
+    `<div class="card"><div class="muted">إجمالي المستحقات (${rows.length} زبون)</div><div class="big owe">${fmt(total)}</div></div>` +
+    (rows.length
+      ? rows.map(r => `<div class="cust" data-id="${r.c.id}">
+          <div><b>${esc(r.c.name)}</b><div class="muted">${esc(r.c.phone||'')}</div></div>
+          <div class="row" style="flex:none;gap:6px">
+            <span class="owe">${fmt(r.b)}</span>
+            <button class="small" data-copy="${r.c.id}">نسخ رسالة تذكير</button>
+          </div></div>`).join('')
+      : '<div class="card muted">لا توجد مستحقات. ممتاز!</div>');
+}
+async function copyReminder(id){
+  const c = cust(id), b = balance(id);
+  const msg = `مرحباً ${c.name}، نذكّرك بأن المبلغ المستحق عليك لدى بلال برو هو ${fmt(b)}. شكراً لتعاونك.`;
+  try{
+    await navigator.clipboard.writeText(msg);
+    toast('تم نسخ رسالة التذكير');
+  }catch(e){
+    prompt('انسخ الرسالة:', msg);
+  }
+}
+
+/* ---------- التقارير ---------- */
+function renderReports(){
+  const m = $('#rMonth').value || thisMonth();
+  const inM = t => t.date.startsWith(m);
+  const pays = db.tx.filter(t => t.type === 'pay' && inM(t));
+  const bills = db.tx.filter(t => t.type === 'charge' && inM(t));
+  const collected = pays.reduce((s,t) => s + t.amt, 0);
+  const billed = bills.reduce((s,t) => s + t.amt, 0);
+  const ch = {};
+  pays.forEach(t => { const k = t.channel || 'كاش'; ch[k] = (ch[k] || 0) + t.amt; });
+  const bals = db.customers.map(c => balance(c.id));
+  const owed = bals.filter(b => b > 0).reduce((s,b) => s + b, 0);
+  const debtors = bals.filter(b => b > 0).length;
+  const credit = bals.filter(b => b < 0).reduce((s,b) => s - b, 0);
+  const chRows = Object.entries(ch).sort((a,b) => b[1] - a[1]);
+  $('#repBox').innerHTML = `
+    <div class="grid2">
+      <div class="card"><div class="muted">المُحصَّل هذا الشهر</div><div class="big paid">${fmt(collected)}</div></div>
+      <div class="card"><div class="muted">الفواتير هذا الشهر</div><div class="big">${fmt(billed)}</div></div>
+      <div class="card"><div class="muted">إجمالي المستحقات الآن</div><div class="big owe">${fmt(owed)}</div><div class="muted">${debtors} زبون</div></div>
+      <div class="card"><div class="muted">أرصدة لصالح الزبائن</div><div class="big">${fmt(credit)}</div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">التحصيل حسب المكان</h3>
+      ${chRows.length
+        ? chRows.map(([k,v]) => `<div class="tx"><span>${esc(k)}</span><b>${fmt(v)}</b></div>`).join('')
+        : '<div class="muted">لا توجد دفعات في هذا الشهر.</div>'}
+    </div>`;
+}
+
+/* ---------- الإعدادات ---------- */
+function renderSettings(){ $('#curInput').value = db.currency; }
+
+/* ---------- عام ---------- */
+function renderAll(){
+  $('#todayLbl').textContent = today();
+  renderCustomers();
+  renderDebts();
+  renderReports();
+  if(!$('#v-detail').classList.contains('hidden')) renderDetail();
+}
+
+/* ---------- الأحداث ---------- */
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.v));
+$('#search').oninput = renderCustomers;
+$('#btnNewCust').onclick = () => openCust(null);
+$('#btnBillAll').onclick = billAll;
+$('#custList').onclick = e => { const el = e.target.closest('.cust'); if(el) openDetail(el.dataset.id); };
+$('#debtList').onclick = e => {
+  const cp = e.target.closest('[data-copy]');
+  if(cp){ e.stopPropagation(); copyReminder(cp.dataset.copy); return; }
+  const el = e.target.closest('.cust'); if(el) openDetail(el.dataset.id);
+};
+$('#btnBack').onclick = () => show('customers');
+$('#btnPay').onclick = () => openTx('pay', '');
+$('#btnCharge').onclick = () => openTx('charge', '');
+$('#btnQuick').onclick = () => { const c = cust(curId); openTx('pay', c.monthly || '', 'اشتراك ' + thisMonth()); };
+$('#btnEdit').onclick = () => openCust(cust(curId));
+$('#btnDelCust').onclick = delCust;
+$('#btnPrint').onclick = () => window.print();
+$('#histList').onclick = e => { const b = e.target.closest('[data-del]'); if(b) delTx(b.dataset.del); };
+$('#tMethod').onchange = toggleChan;
+$('#tSave').onclick = saveTx;
+$('#tCancel').onclick = () => $('#mTx').classList.remove('open');
+$('#cSave').onclick = saveCust;
+$('#cCancel').onclick = () => $('#mCust').classList.remove('open');
+document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if(e.target === m) m.classList.remove('open'); });
+$('#rMonth').onchange = renderReports;
+$('#curInput').onchange = () => { db.currency = $('#curInput').value.trim() || '$'; save(); renderAll(); };
+$('#btnExport').onclick = () => {
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bilal-pro-' + today() + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#btnImport').onclick = () => $('#impFile').click();
+$('#impFile').onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(!Array.isArray(d.customers) || !Array.isArray(d.tx)) throw new Error('bad');
+      if(!confirm('استبدال كل البيانات الحالية بالنسخة المستوردة؟')) return;
+      db = d;
+      save();
+      renderAll();
+      toast('تم الاستيراد');
+    }catch(err){
+      alert('ملف غير صالح');
+    }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+};
+$('#btnReset').onclick = () => {
+  if(!confirm('مسح كل الزبائن والحركات نهائياً؟')) return;
+  if(!confirm('تأكيد أخير: لا يمكن التراجع. هل تريد المتابعة؟')) return;
+  db = {customers:[], tx:[], currency:db.currency};
+  save();
+  renderAll();
+  show('customers');
+  toast('تم مسح البيانات');
+};
+
+$('#rMonth').value = thisMonth();
+renderAll();
+show('customers');
+</script>
+</body>
+</html>
