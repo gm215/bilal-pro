@@ -164,7 +164,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     </div>
     <div class="card">
       <h3 style="margin:0 0 4px">نص تذكير التأخير</h3>
-      <p class="muted">يُستخدم في زر "تذكير واتساب" للزبون المتأخر. المتغيرات: {name} و{amount} و{gb}.</p>
+      <p class="muted">يُستخدم في زر "تذكير واتساب" للزبون المتأخر. المتغيرات: {name} و{amount} و{plan} (مثل: 50 جيجا).</p>
       <textarea id="tplLateInput" rows="4"></textarea>
       <div class="row" style="margin-top:8px">
         <button class="primary" id="tplLateSave">حفظ النص</button>
@@ -199,12 +199,15 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <input type="hidden" id="cId">
   <label>الاسم *</label><input id="cName">
   <label>رقم الواتساب بالصيغة الدولية (مثال: 963912345678)</label><input id="cPhone" inputmode="tel" placeholder="963912345678">
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-    <div><label>عدد الجيجا</label><input id="cGb" type="number" min="0" step="any"></div>
-    <div><label>سعر الجيجا</label><input id="cPrice" type="number" min="0" step="any"></div>
-  </div>
+  <label>نوع الاشتراك</label>
+  <select id="cType">
+    <option value="gb">جيجا بايت</option>
+    <option value="days">أيام</option>
+    <option value="usd">دولارات (مبلغ ثابت)</option>
+  </select>
+  <div id="cQtyWrap"><label id="cQtyLbl">عدد الجيجا</label><input id="cQty" type="number" min="0" step="any"></div>
+  <label>المبلغ اللي بيدفعه الزبون</label><input id="cMonthly" type="number" min="0" step="any">
   <label>تاريخ الاشتراك</label><input id="cSub" type="date">
-  <label>المبلغ الشهري (يُحسب تلقائياً من الجيجا × السعر)</label><input id="cMonthly" type="number" min="0" step="any">
   <label>ملاحظات</label><input id="cNotes">
   <div class="row" style="margin-top:14px">
     <button class="primary" id="cSave">حفظ</button>
@@ -250,7 +253,10 @@ let filt = 'all';
 function load(){
   try{
     const d = JSON.parse(localStorage.getItem(KEY));
-    if(d && Array.isArray(d.customers) && Array.isArray(d.tx)) return d;
+    if(d && Array.isArray(d.customers) && Array.isArray(d.tx)){
+      d.customers.forEach(c => { if(!c.planType){ c.planType = c.gb ? 'gb' : 'usd'; c.planQty = c.gb || 0; } });
+      return d;
+    }
   }catch(e){}
   return {customers:[], tx:[], currency:'$'};
 }
@@ -303,11 +309,29 @@ function toast(msg){
   clearTimeout(t._h);
   t._h = setTimeout(() => t.style.display = 'none', 2200);
 }
+function planQty(c){ return c.planQty != null ? c.planQty : (c.gb || 0); }
+function planText(c){
+  const t = c.planType || (c.gb ? 'gb' : 'usd');
+  if(t === 'gb') return `${planQty(c)} جيجا`;
+  if(t === 'days') return `${planQty(c)} يوم`;
+  return 'مبلغ ثابت شهرياً';
+}
+function addDays(d, n){
+  const x = new Date(d + 'T12:00:00');
+  x.setDate(x.getDate() + n);
+  return ymd(x.getTime());
+}
+function expiryLine(c){
+  if(c.planType !== 'days' || !c.subDate) return '';
+  const end = addDays(c.subDate, planQty(c));
+  const left = Math.round((Date.parse(end) - Date.parse(today())) / 86400000);
+  return `<div class="muted">⏳ ينتهي ${end} (${left >= 0 ? 'باقي ' + left + ' يوم' : 'منتهي منذ ' + (-left) + ' يوم'})</div>`;
+}
 function waPhone(p){ let d = String(p||'').replace(/\D/g,''); if(d.startsWith('00')) d = d.slice(2); return d; }
-const DEFAULT_LATE = 'مرحباً {name}، نلاحظ أنه لم يصلنا تسديد اشتراكك ({gb} جيجا)، والمبلغ المتأخر عليك {amount}. يرجى التسديد في أقرب وقت. شكراً لك.';
+const DEFAULT_LATE = 'مرحباً {name}، نلاحظ أنه لم يصلنا تسديد اشتراكك ({plan})، والمبلغ المتأخر عليك {amount}. يرجى التسديد في أقرب وقت. شكراً لك.';
 function msgFor(c, b, kind){
   const tpl = kind === 'late' ? (db.tplLate || DEFAULT_LATE) : (db.tpl || DEFAULT_TPL);
-  return tpl.replace(/\{name\}/g, () => c.name).replace(/\{amount\}/g, () => fmt(b)).replace(/\{gb\}/g, () => c.gb || '');
+  return tpl.replace(/\{name\}/g, () => c.name).replace(/\{amount\}/g, () => fmt(b)).replace(/\{gb\}/g, () => planQty(c) || '').replace(/\{plan\}/g, () => planText(c));
 }
 function waLink(c, b, kind){
   return `https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(msgFor(c, b, kind))}`;
@@ -366,7 +390,7 @@ function renderCustomers(){
           ${avatar(r.c.name)}
           <div class="main">
             <div class="name">${esc(r.c.name)} ${isLate(r.c, r.b) ? '<span class="pill late">متأخر</span>' : ''}</div>
-            <div class="meta">${r.c.gb ? r.c.gb + ' جيجا · ' : ''}${esc(r.c.phone || 'بدون رقم')} · ${lp ? 'آخر دفعة ' + lp : 'ما دفع بعد'}</div>
+            <div class="meta">${esc(planText(r.c))} · ${esc(r.c.phone || 'بدون رقم')} · ${lp ? 'آخر دفعة ' + lp : 'ما دفع بعد'}</div>
           </div>
           <div class="end">${balTag(r.b)}</div>
         </div>`;
@@ -379,10 +403,11 @@ function openCust(c){
   $('#cId').value = c ? c.id : '';
   $('#cName').value = c ? c.name : '';
   $('#cPhone').value = c ? (c.phone||'') : '';
-  $('#cGb').value = c && c.gb ? c.gb : '';
-  $('#cPrice').value = c && c.pricePerGb ? c.pricePerGb : '';
+  $('#cType').value = c ? (c.planType || (c.gb ? 'gb' : 'usd')) : 'gb';
+  $('#cQty').value = c && planQty(c) ? planQty(c) : '';
   $('#cSub').value = c && c.subDate ? c.subDate : today();
   $('#cMonthly').value = c && c.monthly ? c.monthly : '';
+  syncType();
   $('#cNotes').value = c ? (c.notes||'') : '';
   $('#mCust').classList.add('open');
   setTimeout(() => $('#cName').focus(), 50);
@@ -391,12 +416,15 @@ function openCust(c){
 function saveCust(){
   const name = $('#cName').value.trim();
   if(!name){ toast('اكتب اسم الزبون'); return; }
-  const gb = num($('#cGb').value), pricePerGb = num($('#cPrice').value);
+  const planType = $('#cType').value;
+  const qty = num($('#cQty').value);
+  if(planType !== 'usd' && !(qty > 0)){ toast(planType === 'days' ? 'اكتب عدد الأيام' : 'اكتب عدد الجيجا'); return; }
   const data = {
     name,
     phone: $('#cPhone').value.trim(),
-    gb,
-    pricePerGb,
+    planType,
+    planQty: planType === 'usd' ? 0 : qty,
+    gb: planType === 'gb' ? qty : 0,
     subDate: $('#cSub').value || today(),
     monthly: num($('#cMonthly').value),
     notes: $('#cNotes').value.trim()
@@ -454,7 +482,8 @@ function renderDetail(){
       <div style="flex:1;min-width:0">
         <div class="big" style="font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
         <div class="muted">${esc(c.phone || 'بدون رقم')}</div>
-        ${c.gb ? `<div class="muted">📶 ${c.gb} جيجا × ${fmt(c.pricePerGb)} = ${fmt(c.gb * c.pricePerGb)} / شهر</div>` : (c.monthly ? `<div class="muted">الاشتراك الشهري ${fmt(c.monthly)}</div>` : '')}
+        <div class="muted">📶 ${esc(planText(c))} · ${fmt(c.monthly)} / شهر</div>
+        ${expiryLine(c)}
         ${c.subDate ? `<div class="muted">📅 مشتركة منذ ${c.subDate} (${daysSince(c.subDate)} يوم)</div>` : ''}
         ${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}
       </div>
@@ -682,12 +711,12 @@ $('#tplSave').onclick = () => { db.tpl = $('#tplInput').value.trim() || DEFAULT_
 $('#tplReset').onclick = () => { db.tpl = DEFAULT_TPL; save(); renderSettings(); toast('تمت الاستعادة'); };
 $('#tplLateSave').onclick = () => { db.tplLate = $('#tplLateInput').value.trim() || DEFAULT_LATE; save(); toast('تم حفظ نص التأخير'); };
 $('#tplLateReset').onclick = () => { db.tplLate = DEFAULT_LATE; save(); renderSettings(); toast('تمت الاستعادة'); };
-function autoMonthly(){
-  const g = num($('#cGb').value), p = num($('#cPrice').value);
-  if(g > 0 && p > 0) $('#cMonthly').value = Math.round(g * p * 100) / 100;
+function syncType(){
+  const t = $('#cType').value;
+  $('#cQtyWrap').classList.toggle('hidden', t === 'usd');
+  $('#cQtyLbl').textContent = t === 'days' ? 'عدد الأيام' : 'عدد الجيجا';
 }
-$('#cGb').oninput = autoMonthly;
-$('#cPrice').oninput = autoMonthly;
+$('#cType').onchange = syncType;
 $('#btnExport').onclick = () => {
   const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
