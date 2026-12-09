@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>بلال برو - محاسبة الإنترنت</title>
 <style>
 :root{--bg:#f3f5fa;--card:#fff;--ink:#16202e;--muted:#6b7280;--brand:#1d4ed8;--brand2:#3b82f6;--red:#dc2626;--green:#15803d;--line:#e6e9f0;--wa:#25d366;--r:14px}
@@ -513,6 +513,7 @@ function renderDetail(){
   $('#aWa').disabled = !c.phone;
   const paidQuick = db.tx.some(t => t.cid === c.id && t.type === 'pay' && (t.note || '').startsWith('اشتراك ' + thisMonth()));
   $('#aQuick').disabled = !(c.monthly > 0) || paidQuick;
+  $('#aPay').disabled = b === 0;
   $('#aQuick').querySelector('.ic').nextSibling.textContent = paidQuick ? 'اشتراك هذا الشهر مدفوع' : 'دفع الاشتراك';
 
   const list = db.tx.filter(t => t.cid === c.id).sort((a,b) => a.date.localeCompare(b.date) || a.ts - b.ts);
@@ -703,7 +704,10 @@ $('#debtList').onclick = e => {
   const el = e.target.closest('.item'); if(el) openDetail(el.dataset.id);
 };
 $('#btnBack').onclick = () => show('customers');
-$('#aPay').onclick = () => openTx('pay', '');
+$('#aPay').onclick = () => {
+  if(balance(curId) === 0){ toast('الحساب مسدد، ما في شي للدفع'); return; }
+  openTx('pay', '');
+};
 $('#aCharge').onclick = () => openTx('charge', '');
 const quickPaidThisMonth = (c) => db.tx.some(t => t.cid === c.id && t.type === 'pay' && (t.note || '').startsWith('اشتراك ' + thisMonth()));
 $('#aQuick').onclick = () => {
