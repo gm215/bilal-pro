@@ -291,6 +291,32 @@ body.printing .noprint{display:none!important}
 </div></div>
 
 <!-- نافذة الدفعة / الفاتورة -->
+<!-- نافذة شراء جديد لزبون موجود -->
+<div class="modal" id="mBuy"><div class="box">
+  <h3 id="bTitle"></h3>
+  <label id="bTypeLbl"></label>
+  <select id="bType">
+    <option value="gb">GB</option>
+    <option value="days">Days</option>
+    <option value="usd">USD</option>
+  </select>
+  <div id="bQtyWrap">
+    <label id="bQtyLbl"></label>
+    <input id="bQty" type="number" min="0" step="any">
+  </div>
+  <label id="bAmtLbl"></label>
+  <input id="bAmt" type="number" min="0" step="any">
+  <label id="bDateLbl"></label>
+  <input id="bDate" type="date">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px">
+    <input id="bUpd" type="checkbox" checked style="width:auto"> <span id="bUpdLbl"></span>
+  </label>
+  <div class="row" style="margin-top:14px">
+    <button class="primary" id="bSave" style="flex:1"></button>
+    <button id="bCancel" style="flex:1"></button>
+  </div>
+</div></div>
+
 <div class="modal" id="mTx"><div class="box">
   <h3 id="mTxTitle"></h3>
   <label data-i18n="amount_req"></label><input id="tAmt" type="number" min="0" step="any">
@@ -1172,7 +1198,61 @@ $('#debtList').onclick = e => {
 };
 $('#btnBack').onclick = () => show('customers');
 $('#aPay').onclick = () => openTx('pay', '');
-$('#aCharge').onclick = () => openTx('charge', '');
+/* ---------- شراء جديد لزبون موجود: نوع الاشتراك + الكمية + المبلغ + التاريخ ---------- */
+const BUY_LBL = {
+  ar: {gb:'جيجا', days:'يوم', usd:'دولار'},
+  en: {gb:'GB', days:'days', usd:'USD'}
+};
+function openBuy(){
+  const c = cust(curId);
+  if(!c) return;
+  const L = lang === 'en' ? 'en' : 'ar';
+  $('#bTitle').textContent = (lang === 'en' ? 'New purchase: ' : 'شراء جديد: ') + c.name;
+  $('#bTypeLbl').textContent = lang === 'en' ? 'Type' : 'نوع الشراء';
+  $('#bQtyLbl').textContent = lang === 'en' ? 'Quantity' : 'الكمية';
+  $('#bAmtLbl').textContent = lang === 'en' ? 'Amount' : 'المبلغ';
+  $('#bDateLbl').textContent = lang === 'en' ? 'Date' : 'التاريخ';
+  $('#bUpdLbl').textContent = lang === 'en' ? 'Update his current plan to this' : 'حدّث اشتراكه الحالي على هذا الشراء';
+  $('#bSave').textContent = lang === 'en' ? 'Save' : 'حفظ';
+  $('#bCancel').textContent = lang === 'en' ? 'Cancel' : 'إلغاء';
+  $('#bType').value = c.planType || 'gb';
+  $('#bQty').value = '';
+  $('#bAmt').value = '';
+  $('#bDate').value = today();
+  $('#mBuy').classList.add('open');
+  syncBuyType();
+  setTimeout(() => $('#bQty').focus(), 50);
+}
+function syncBuyType(){
+  const k = $('#bType').value;
+  $('#bQtyWrap').style.display = k === 'usd' ? 'none' : 'block';
+  $('#bQtyLbl').textContent = k === 'days' ? (lang === 'en' ? 'Days' : 'عدد الأيام') : (lang === 'en' ? 'GB' : 'عدد الجيجا');
+}
+$('#bType').onchange = syncBuyType;
+$('#bCancel').onclick = () => $('#mBuy').classList.remove('open');
+$('#bSave').onclick = () => {
+  const c = cust(curId);
+  if(!c) return;
+  const k = $('#bType').value;
+  const qty = num($('#bQty').value);
+  const amt = num($('#bAmt').value);
+  if(!(amt > 0)){ toast(t('need_amount')); return; }
+  if(k !== 'usd' && !(qty > 0)){ toast(k === 'days' ? t('need_days') : t('need_gb')); return; }
+  const date = $('#bDate').value || today();
+  const label = k === 'usd' ? BUY_LBL[L].usd : (qty + ' ' + BUY_LBL[L][k]);
+  db.tx.push({id: uid(), cid: c.id, type: 'charge', amt, date, note: (lang === 'en' ? 'Purchase: ' : 'شراء: ') + label, ts: Date.now()});
+  if($('#bUpd').checked){
+    c.planType = k;
+    c.planQty = k === 'usd' ? 0 : qty;
+    c.gb = k === 'gb' ? qty : 0;
+    if(k === 'days') c.subDate = date;
+  }
+  save();
+  $('#mBuy').classList.remove('open');
+  renderAll();
+  toast(lang === 'en' ? 'Purchase saved' : 'تم تسجيل الشراء');
+};
+$('#aCharge').onclick = openBuy;
 $('#aQuick').onclick = () => {
   const c = cust(curId);
   if(quickPaidThisMonth(c)){ toast(t('quick_dup')); return; }
