@@ -1010,7 +1010,10 @@ $('#aCharge').onclick = () => openTx('charge', '');
 $('#aQuick').onclick = () => {
   const c = cust(curId);
   if(quickPaidThisMonth(c)){ toast(t('quick_dup')); return; }
-  openTx('pay', c.monthly || '', NOTE_SUB + ' ' + thisMonth());
+  /* المبلغ الافتراضي = المتبقي عليه (إذا دفع جزء قبل)، مش سعر الاشتراك كامل */
+  const due = balance(c.id);
+  const amt = due > 0 ? Math.min(due, c.monthly || due) : (c.monthly || '');
+  openTx('pay', amt, NOTE_SUB + ' ' + thisMonth());
 };
 /* تقرير الزبون: المفوتر والمدفوع والمتبقي (نص عربي ثابت للزبون) */
 function reportFor(c){
