@@ -157,6 +157,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
         <div class="wx-desc" id="wxDesc"></div>
       </div>
     </div>
+    <div id="promBanner"></div>
     <div class="stats" id="stats"></div>
     <div class="card" style="padding:10px 12px">
       <div class="row" style="flex-wrap:nowrap">
@@ -174,6 +175,17 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   <section id="v-detail" class="hidden">
     <button id="btnBack" class="small" data-i18n="back"></button>
     <div class="card" id="detHead" style="margin-top:10px"></div>
+    <div class="card noprint" id="promCard">
+      <h3 style="margin:0 0 6px" data-i18n="prom_title"></h3>
+      <label data-i18n="prom_date"></label>
+      <input type="date" id="prDate">
+      <label data-i18n="prom_note"></label>
+      <input id="prNote" data-i18n-ph="prom_note_ph">
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="prSave" style="flex:1" data-i18n="prom_save"></button>
+        <button id="prClear" style="flex:1" data-i18n="prom_clear"></button>
+      </div>
+    </div>
     <div class="card noprint">
       <div class="actions">
         <button class="act" id="aPay"><span class="ic">💵</span><span data-i18n="act_pay"></span></button>
@@ -480,7 +492,9 @@ ar: {
   bio_on:'تم تفعيل القفل', bio_off:'تم إلغاء القفل', bio_fail:'ما قدرت أفعّل القفل. تأكد إن جهازك فيه بصمة أو وجه مفعّلين',
   lock_sub:'افتح التطبيق بالبصمة أو الوجه', lock_btn:'فتح', lock_fail:'ما انفتح. جرّب مرة ثانية',
   q_pay:'دفع سريع', q_due:'المتبقي', q_full:'دفع كامل', q_clear:'مسح',
-  q_pay_btn:'تسديد دفعة', rep_from:'من تاريخ', rep_to:'إلى تاريخ', rep_title:'تقرير شهر', rep_cost:'تكلفة الشهر (اختياري، لحساب الربح)', rep_profit:'الربح (المحصّل - التكلفة)', rep_pdf:'🖨️ حفظ كـ PDF أو طباعة', rep_name:'الزبون', rep_what:'شو اشترى', rep_billed:'المفوتر', rep_paid:'المدفوع', rep_bal:'الرصيد الآن', rep_total:'المجموع', rep_owed:'عليهم', full_btn:'دفع كامل', full_q:(n,a)=>`تأكيد: الزبون "${n}" دفع كامل المبلغ (${a})؟`, full_done:n=>`تم تسجيل الدفع الكامل لـ ${n}`
+  q_pay_btn:'تسديد دفعة', rep_from:'من تاريخ', rep_to:'إلى تاريخ',
+  prom_title:'وعد بالدفع', prom_date:'تاريخ الدفع اللي وعد فيه', prom_note:'ملاحظة', prom_note_ph:'مثلاً: بدفع بعد الراتب', prom_save:'حفظ الوعد', prom_clear:'مسح الوعد',
+  prom_late:n=>`انتهى موعده قبل ${n} يوم`, prom_today:'موعد الدفع اليوم', prom_in:n=>`باقي ${n} أيام على موعد الدفع`, prom_need_date:'اختار تاريخ الوعد', prom_cleared:'تم مسح الوعد', rep_title:'تقرير شهر', rep_cost:'تكلفة الشهر (اختياري، لحساب الربح)', rep_profit:'الربح (المحصّل - التكلفة)', rep_pdf:'🖨️ حفظ كـ PDF أو طباعة', rep_name:'الزبون', rep_what:'شو اشترى', rep_billed:'المفوتر', rep_paid:'المدفوع', rep_bal:'الرصيد الآن', rep_total:'المجموع', rep_owed:'عليهم', full_btn:'دفع كامل', full_q:(n,a)=>`تأكيد: الزبون "${n}" دفع كامل المبلغ (${a})؟`, full_done:n=>`تم تسجيل الدفع الكامل لـ ${n}`
 },
 en: {
   app_name:'Bilal Pro', app_sub:'Internet service accounting', version:'Version',
@@ -541,7 +555,9 @@ en: {
   bio_on:'Lock enabled', bio_off:'Lock turned off', bio_fail:'Could not enable the lock. Make sure fingerprint or face is set up on this device',
   lock_sub:'Unlock with fingerprint or face', lock_btn:'Unlock', lock_fail:'Not unlocked. Try again',
   q_pay:'Quick pay', q_due:'Remaining', q_full:'Pay full', q_clear:'Clear',
-  q_pay_btn:'Partial payment', rep_from:'From date', rep_to:'To date', rep_title:'Monthly report', rep_cost:'Month cost (optional, for profit)', rep_profit:'Profit (collected - cost)', rep_pdf:'🖨️ Save as PDF or print', rep_name:'Customer', rep_what:'Purchased', rep_billed:'Billed', rep_paid:'Paid', rep_bal:'Balance now', rep_total:'Total', rep_owed:'owed', full_btn:'Pay full', full_q:(n,a)=>`Confirm: customer "${n}" paid the full amount (${a})?`, full_done:n=>`Full payment recorded for ${n}`
+  q_pay_btn:'Partial payment', rep_from:'From date', rep_to:'To date',
+  prom_title:'Payment promise', prom_date:'Promised payment date', prom_note:'Note', prom_note_ph:'e.g. paying after salary', prom_save:'Save promise', prom_clear:'Clear promise',
+  prom_late:n=>`Promise date passed ${n} days ago`, prom_today:'Promised to pay today', prom_in:n=>`${n} days until promised payment`, prom_need_date:'Pick a promise date', prom_cleared:'Promise cleared', rep_title:'Monthly report', rep_cost:'Month cost (optional, for profit)', rep_profit:'Profit (collected - cost)', rep_pdf:'🖨️ Save as PDF or print', rep_name:'Customer', rep_what:'Purchased', rep_billed:'Billed', rep_paid:'Paid', rep_bal:'Balance now', rep_total:'Total', rep_owed:'owed', full_btn:'Pay full', full_q:(n,a)=>`Confirm: customer "${n}" paid the full amount (${a})?`, full_done:n=>`Full payment recorded for ${n}`
 }
 };
 let lang = 'ar';
@@ -700,7 +716,46 @@ function show(v){
 }
 
 /* ---------- الزبائن ---------- */
+/* ---------- وعد الدفع: تذكير داخل التطبيق قبل موعد الدفع بـ 5 أيام ---------- */
+function renderPromBanner(){
+  const now = Date.parse(today() + 'T12:00:00');
+  const rows = db.customers
+    .map(c => ({c, b: balance(c.id), p: c.promise}))
+    .filter(r => r.p && r.p.date && r.b > 0)
+    .map(r => ({...r, days: Math.round((Date.parse(r.p.date + 'T12:00:00') - now) / 86400000)}))
+    .filter(r => r.days <= 5)
+    .sort((a, b) => a.days - b.days);
+  $('#promBanner').innerHTML = rows.map(r => `
+    <div class="card prom${r.days < 0 ? ' late' : ''}" data-id="${r.c.id}" style="cursor:pointer;border-inline-start:4px solid ${r.days < 0 ? '#dc2626' : '#f59e0b'}">
+      <b>⏰ ${esc(r.c.name)}</b> — ${r.days < 0 ? t('prom_late', -r.days) : r.days === 0 ? t('prom_today') : t('prom_in', r.days)}
+      <div class="muted">${r.p.note ? esc(r.p.note) + ' · ' : ''}${t('due_label')}: ${fmt(r.b)} · ${r.p.date}</div>
+    </div>`).join('');
+}
+$('#promBanner').onclick = e => {
+  const el = e.target.closest('[data-id]');
+  if(el) openDetail(el.dataset.id);
+};
+$('#prSave').onclick = () => {
+  const c = cust(curId);
+  if(!c) return;
+  const d = $('#prDate').value;
+  if(!d){ toast(t('prom_need_date')); return; }
+  c.promise = {date: d, note: $('#prNote').value.trim()};
+  save();
+  renderAll();
+  toast(t('saved'));
+};
+$('#prClear').onclick = () => {
+  const c = cust(curId);
+  if(!c) return;
+  c.promise = null;
+  save();
+  renderAll();
+  toast(t('prom_cleared'));
+};
+
 function renderCustomers(){
+  renderPromBanner();
   const m = thisMonth();
   const all = db.customers.map(c => ({c, b: balance(c.id)}));
   const owing = all.filter(r => r.b > 0);
@@ -861,6 +916,8 @@ function renderDetail(){
       <div class="muted">${b > 0 ? t('due_label') : b < 0 ? t('credit_label') : t('settled')}</div>
       <div class="big ${b > 0 ? 'owe' : 'paid'}">${fmt(Math.abs(b))}</div>
     </div>`;
+  $('#prDate').value = (c.promise && c.promise.date) || '';
+  $('#prNote').value = (c.promise && c.promise.note) || '';
   $('#aWa').disabled = !c.phone;
   const paidQuick = quickPaidThisMonth(c);
   $('#aQuick').disabled = !(c.monthly > 0) || paidQuick;
