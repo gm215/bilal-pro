@@ -114,6 +114,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
     </div>
     <div class="hdr-end">
       <button class="langbtn" id="langBtn" type="button"></button>
+      <button class="langbtn" id="btnRefresh" type="button" title="🔄">🔄</button>
       <div class="chip-h" id="todayLbl"></div>
     </div>
   </div>
@@ -408,7 +409,8 @@ ar: {
   bio_on_btn:'تفعيل', bio_off_btn:'إلغاء القفل', bio_off_q:'إلغاء قفل البصمة على هالجهاز؟',
   bio_on:'تم تفعيل القفل', bio_off:'تم إلغاء القفل', bio_fail:'ما قدرت أفعّل القفل. تأكد إن جهازك فيه بصمة أو وجه مفعّلين',
   lock_sub:'افتح التطبيق بالبصمة أو الوجه', lock_btn:'فتح', lock_fail:'ما انفتح. جرّب مرة ثانية',
-  q_pay:'دفع سريع', q_due:'المتبقي', q_full:'دفع كامل', q_clear:'مسح'
+  q_pay:'دفع سريع', q_due:'المتبقي', q_full:'دفع كامل', q_clear:'مسح',
+  q_pay_btn:'تسديد دفعة', full_btn:'دفع كامل', full_q:(n,a)=>`تأكيد: الزبون "${n}" دفع كامل المبلغ (${a})؟`, full_done:n=>`تم تسجيل الدفع الكامل لـ ${n}`
 },
 en: {
   app_name:'Bilal Pro', app_sub:'Internet service accounting', version:'Version',
@@ -468,7 +470,8 @@ en: {
   bio_on_btn:'Enable', bio_off_btn:'Turn off lock', bio_off_q:'Turn off the biometric lock on this device?',
   bio_on:'Lock enabled', bio_off:'Lock turned off', bio_fail:'Could not enable the lock. Make sure fingerprint or face is set up on this device',
   lock_sub:'Unlock with fingerprint or face', lock_btn:'Unlock', lock_fail:'Not unlocked. Try again',
-  q_pay:'Quick pay', q_due:'Remaining', q_full:'Pay full', q_clear:'Clear'
+  q_pay:'Quick pay', q_due:'Remaining', q_full:'Pay full', q_clear:'Clear',
+  q_pay_btn:'Partial payment', full_btn:'Pay full', full_q:(n,a)=>`Confirm: customer "${n}" paid the full amount (${a})?`, full_done:n=>`Full payment recorded for ${n}`
 }
 };
 let lang = 'ar';
@@ -1019,17 +1022,35 @@ $('#btnBillAll').onclick = billAll;
 $('#custList').onclick = e => {
   const qb = e.target.closest('.qBtn');
   if(qb){ e.stopPropagation(); openQuick(qb.dataset.q); return; }
-  const del = e.target.closest('.delBtn');
-  if(del){
-    /* حذف من القائمة: يطلب تأكيد قبل ما يمسح */
-    e.stopPropagation();
-    curId = del.dataset.del;
-    delCust();
-    return;
-  }
+  const fb = e.target.closest('.fullBtn');
+  if(fb){ e.stopPropagation(); payFull(fb.dataset.full); return; }
   const el = e.target.closest('.item');
   if(el) openDetail(el.dataset.id);
 };
+/* دفع كامل من القائمة: يسجّل المتبقي كله بعد تأكيد */
+function payFull(cid){
+  const c = cust(cid);
+  if(!c) return;
+  const due = balance(cid);
+  if(due <= 0){ toast(t('settled_msg')); return; }
+  if(!confirm(t('full_q', c.name, fmt(due)))) return;
+  db.tx.push({id:uid(), cid, type:'pay', amt:due, date:today(), note:'', ts:Date.now(), method:'كاش', channel:'كاش'});
+  save();
+  renderAll();
+  toast(t('full_done', c.name));
+}
+/* تحديث: يمسح الكاش ويعيد تحميل التطبيق بآخر نسخة */
+async function hardRefresh(){
+  try{
+    if('serviceWorker' in navigator){
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for(const r of regs) await r.update();
+    }
+    if(window.caches){ for(const k of await caches.keys()) await caches.delete(k); }
+  }catch(e){}
+  location.reload();
+}
+$('#btnRefresh').onclick = hardRefresh;
 $('#debtList').onclick = e => {
   const wa = e.target.closest('[data-wa]');
   if(wa){ const c = cust(wa.dataset.wa); if(c){ c.lastSent = today(); save(); setTimeout(renderDebts, 400); } return; }
