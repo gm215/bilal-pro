@@ -24,6 +24,15 @@ body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:v
 .ai-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e0e7ff;font-size:14px}
 .ai-item:last-child{border-bottom:0}
 .ai-item span{flex:1;min-width:0}
+#pullHint{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#1d4ed8;color:#fff;padding:6px 14px;border-radius:0 0 12px 12px;font-size:13px;opacity:0;pointer-events:none;z-index:70;transition:opacity .15s}
+body{background:linear-gradient(180deg,#eef2ff 0%,#f3f5fa 40%)}
+.card{border-radius:18px;box-shadow:0 4px 14px rgba(30,58,138,.07);border:1px solid #e6e9f5}
+.item{border-radius:16px}
+button{transition:transform .08s ease,box-shadow .15s ease}
+button:active{transform:scale(.97)}
+.stat{border-radius:16px}
+#aiBox .card.ai{margin-bottom:12px}
+.ideas{margin:8px 0 0;padding-inline-start:18px;font-size:14px;line-height:1.8;color:#334155}
 .top .sub{opacity:.85;font-size:12px;margin-top:2px}
 .hdr-end{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .chip-h{font-size:11px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;white-space:nowrap}
@@ -136,14 +145,13 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 
 <div class="top">
   <div class="brand">
-    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="7" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 13h24v27a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="19" width="24" height="14" fill="#dcfce7"/><text x="24" y="29.5" text-anchor="middle" font-size="8" font-weight="900" font-family="Arial,Tahoma,sans-serif" fill="#16a34a">سجي</text><text x="24" y="39" text-anchor="middle" font-size="9" font-family="Arial,sans-serif" fill="currentColor">α</text></svg></div>
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="none"/><text x="23" y="36" text-anchor="middle" font-size="34" font-weight="900" font-family="Arial,Tahoma,sans-serif" fill="currentColor">ب</text><circle cx="38" cy="10" r="6" fill="#22c55e" stroke="#fff" stroke-width="2"/></svg></div>
     <div>
       <h1 data-i18n="app_name"></h1>
       <div class="sub" id="subLbl"></div>
     </div>
     <div class="hdr-end">
       <button class="langbtn" id="langBtn" type="button"></button>
-      <button class="langbtn" id="btnRefresh" type="button" title="🔄">🔄</button>
       <div class="chip-h" id="todayLbl"></div>
     </div>
   </div>
@@ -390,11 +398,12 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   <div id="repViewBody"></div>
 </div>
 
+<div id="pullHint">⬇ اسحب للتحديث</div>
 <div class="toast" id="toast"></div>
 
 <div id="authGate">
   <div class="auth-box">
-    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="7" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 13h24v27a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="19" width="24" height="14" fill="#dcfce7"/><text x="24" y="29.5" text-anchor="middle" font-size="8" font-weight="900" font-family="Arial,Tahoma,sans-serif" fill="#16a34a">سجي</text><text x="24" y="39" text-anchor="middle" font-size="9" font-family="Arial,sans-serif" fill="currentColor">α</text></svg></div>
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="none"/><text x="23" y="36" text-anchor="middle" font-size="34" font-weight="900" font-family="Arial,Tahoma,sans-serif" fill="currentColor">ب</text><circle cx="38" cy="10" r="6" fill="#22c55e" stroke="#fff" stroke-width="2"/></svg></div>
     <h2 data-i18n="app_name"></h2>
     <div class="asub" data-i18n="auth_sub"></div>
     <div id="authWait" class="muted" style="text-align:center;margin:18px 0" data-i18n="auth_wait"></div>
@@ -417,7 +426,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 
 <div id="lockGate" class="hidden">
   <div class="auth-box">
-    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="7" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 13h24v27a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="19" width="24" height="14" fill="#dcfce7"/><text x="24" y="29.5" text-anchor="middle" font-size="8" font-weight="900" font-family="Arial,Tahoma,sans-serif" fill="#16a34a">سجي</text><text x="24" y="39" text-anchor="middle" font-size="9" font-family="Arial,sans-serif" fill="currentColor">α</text></svg></div>
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="none"/><text x="23" y="36" text-anchor="middle" font-size="34" font-weight="900" font-family="Arial,Tahoma,sans-serif" fill="currentColor">ب</text><circle cx="38" cy="10" r="6" fill="#22c55e" stroke="#fff" stroke-width="2"/></svg></div>
     <h2 data-i18n="app_name"></h2>
     <div class="asub" data-i18n="lock_sub"></div>
     <div id="lockErr" style="font-size:13px;min-height:20px;margin:10px 0;color:var(--red);text-align:center"></div>
@@ -431,7 +440,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const $ = s => document.querySelector(s);
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 const KEY = 'bilal_pro_v1';
 const DEFAULT_TPL = 'مرحباً {name}، نذكّرك بأن المبلغ المستحق عليك لدى بلال برو هو {amount}. شكراً لتعاونك.';
 const NOTE_SUB = 'اشتراك'; /* علامة ثابتة تُحفظ مع الحركات (لا تتغيّر حسب اللغة) */
@@ -766,10 +775,10 @@ function renderAiBox(){
   const A = L === 'en'
     ? {title:'Smart assistant', none:'Nothing needs attention now ✅', debts:n=>`${n} customers owe money`, exp:n=>`${n} subscriptions end within 3 days`,
        prom:n=>`${n} promised payments within 5 days`, nophone:n=>`${n} debtors have no phone (WhatsApp not possible)`,
-       nobill:n=>`Monthly billing not run yet (${n} active subscriptions)`, show:'Show debts', bill:'Bill this month', open:'Open'}
+       nobill:n=>`Monthly billing not run yet (${n} active subscriptions)`, show:'Show debts', bill:'Bill this month', open:'Open', ideasBtn:'Ideas for the app', ideasOpen:'Show', hide:'Hide'}
     : {title:'المساعد الذكي', none:'ما في شي يحتاج انتباهك الحين ✅', debts:n=>`${n} زبون عليهم مستحقات`, exp:n=>`${n} اشتراك بينتهي خلال 3 أيام`,
        prom:n=>`${n} وعد دفع خلال 5 أيام`, nophone:n=>`${n} من المدينين ما إلهم رقم (واتساب مش ممكن)`,
-       nobill:n=>`تحصيل الاشتراكات هذا الشهر ما انعمل بعد (${n} اشتراك فعّال)`, show:'اعرض المستحقات', bill:'حصّل هذا الشهر', open:'افتح'};
+       nobill:n=>`تحصيل الاشتراكات هذا الشهر ما انعمل بعد (${n} اشتراك فعّال)`, show:'اعرض المستحقات', bill:'حصّل هذا الشهر', open:'افتح', ideasBtn:'أفكار جديدة للتطبيق', ideasOpen:'اعرض', hide:'إخفاء'};
   const now = Date.parse(today() + 'T12:00:00');
   const debtors = db.customers.filter(c => balance(c.id) > 0);
   const owedTotal = debtors.reduce((s, c) => s + balance(c.id), 0);
@@ -784,17 +793,30 @@ function renderAiBox(){
   if(proms.length) items.push(`<div class="ai-item"><span>⏰ ${A.prom(proms.length)}</span><button class="small" data-ai="open:${proms[0].id}">${A.open}</button></div>`);
   if(noPhone.length) items.push(`<div class="ai-item"><span>📵 ${A.nophone(noPhone.length)}</span><button class="small" data-ai="open:${noPhone[0].id}">${A.open}</button></div>`);
   if(active.length && !billedThisMonth && new Date().getDate() >= 1) items.push(`<div class="ai-item"><span>🧾 ${A.nobill(active.length)}</span><button class="small primary" data-ai="billall">${A.bill}</button></div>`);
+  const IDEAS = L === 'en' ? [
+    'Phone notification for subscriptions ending soon', 'One-tap WhatsApp message to all debtors',
+    'Full backup file (restore on a new phone)', 'Monthly profit chart vs. cost',
+    'Paste a wallet SMS and auto-record the payment', 'Dark mode'
+  ] : [
+    'إشعار على التلفون للاشتراكات اللي بتنتهي', 'رسالة واتساب لكل المدينين بضغطة وحدة',
+    'ملف نسخة احتياطية كاملة (ترجعه على تلفون جديد)', 'رسم بياني للربح الشهري مقابل التكلفة',
+    'لصق رسالة الدفع من ويش ماني وتسجيل الدفعة تلقائياً', 'الوضع الداكن'
+  ];
+  items.push(`<div class="ai-item"><span>💡 ${A.ideasBtn}</span><button class="small" data-ai="ideas">${aiIdeasOpen ? A.hide : A.ideasOpen}</button></div>`);
+  if(aiIdeasOpen) items.push(`<ol class="ideas">${IDEAS.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`);
   $('#aiBox').innerHTML = `<div class="card ai">
     <div class="ai-h">🤖 ${A.title}</div>
     ${items.length ? items.join('') : `<div class="muted">${A.none}</div>`}
   </div>`;
 }
+let aiIdeasOpen = false;
 $('#aiBox').onclick = e => {
   const b = e.target.closest('[data-ai]');
   if(!b) return;
   const a = b.dataset.ai;
   if(a === 'debts') show('debts');
   else if(a === 'billall') billAll();
+  else if(a === 'ideas'){ aiIdeasOpen = !aiIdeasOpen; renderAiBox(); }
   else if(a.startsWith('open:')) openDetail(a.slice(5));
 };
 
@@ -1256,6 +1278,24 @@ function payFull(cid){
   toast(t('full_done', c.name));
 }
 /* تحديث: يمسح الكاش ويعيد تحميل التطبيق بآخر نسخة */
+/* سحب الشاشة لتحت من أعلى الصفحة = تحديث */
+let pullY = null;
+document.addEventListener('touchstart', e => {
+  const open = document.querySelector('.modal.open, #repView.open');
+  pullY = (window.scrollY === 0 && !open) ? e.touches[0].clientY : null;
+}, {passive: true});
+document.addEventListener('touchmove', e => {
+  if(pullY === null) return;
+  const d = e.touches[0].clientY - pullY;
+  $('#pullHint').style.opacity = d > 20 ? Math.min(1, d / 90) : 0;
+}, {passive: true});
+document.addEventListener('touchend', e => {
+  if(pullY === null) return;
+  const d = e.changedTouches[0].clientY - pullY;
+  pullY = null;
+  $('#pullHint').style.opacity = 0;
+  if(d > 90) hardRefresh();
+}, {passive: true});
 async function hardRefresh(){
   try{
     if('serviceWorker' in navigator){
@@ -1266,7 +1306,6 @@ async function hardRefresh(){
   }catch(e){}
   location.reload();
 }
-$('#btnRefresh').onclick = hardRefresh;
 
 /* ---------- الساعة والتاريخ والطقس ---------- */
 function tickClock(){
