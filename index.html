@@ -104,10 +104,18 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .rtab th,.rtab td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:start;vertical-align:top}
 .rtab thead th{color:var(--muted);font-weight:700}
 .rtab tfoot th{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
-body.printing *{visibility:hidden}
-body.printing #repPrint,body.printing #repPrint *{visibility:visible}
-body.printing #repPrint{position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none;background:#fff;color:#000;padding:12px}
-body.printing .noprint{display:none!important}
+#repView{display:none;position:fixed;inset:0;z-index:60;background:#fff;color:#111;overflow:auto;padding:0 0 24px}
+#repView.open{display:block}
+.repTop{position:sticky;top:0;background:#fff;display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid #ddd;z-index:1}
+.repTop button{flex:1;padding:12px;font-size:15px}
+#repViewBody{padding:12px}
+#repViewBody .card{box-shadow:none;border:0;padding:0}
+@media print{
+  body *{visibility:hidden}
+  #repView, #repView *{visibility:visible}
+  #repView{position:absolute;left:0;top:0;width:100%;overflow:visible}
+  .repTop,.noprint{display:none!important}
+}
 .rowbtns{display:flex;flex-direction:column;gap:6px;flex:none}
 .rowbtns button{white-space:nowrap;font-size:12px;padding:6px 9px}
 #authGate,#lockGate{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#3b82f6 100%);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
@@ -355,6 +363,14 @@ body.printing .noprint{display:none!important}
     <button id="qCancel" style="flex:1" data-i18n="cancel"></button>
   </div>
 </div></div>
+
+<div id="repView">
+  <div class="repTop">
+    <button id="repBack" type="button">← رجوع</button>
+    <button id="repPrintBtn" class="primary" type="button">🖨️ طباعة / حفظ PDF</button>
+  </div>
+  <div id="repViewBody"></div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -967,7 +983,7 @@ async function copyReminder(id){
 
 /* ---------- التقارير ---------- */
 /* تقرير الشهر: كل زبون، شو اشترى، المفوتر والمدفوع والرصيد، والربح */
-function monthReportHtml(from, to){
+function monthReportHtml(from, to, inView){
   const inR = x => x.date >= from && x.date <= to;
   const ck = from + '_' + to;
   const rows = db.customers.map(c => {
@@ -1001,7 +1017,7 @@ function monthReportHtml(from, to){
       <div class="stat green"><div class="l">${t('rep_paid')}</div><div class="v paid">${fmt(totPaid)}</div></div>
       <div class="stat"><div class="l">${t('rep_profit')}</div><div class="v ${profit >= 0 ? 'paid' : 'owe'}">${fmt(profit)}</div></div>
     </div>
-    <button class="primary noprint" id="btnPdf" style="width:100%">${t('rep_pdf')}</button>
+    ${inView ? '' : `<button class="primary noprint" id="btnPdf" style="width:100%">${t('rep_pdf')}</button>`}
   </div>`;
 }
 function renderReports(){
@@ -1342,7 +1358,16 @@ $('#cType').onchange = syncType;
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if(e.target === m) m.classList.remove('open'); });
 $('#rFrom').onchange = renderReports;
 $('#rTo').onchange = renderReports;
-$('#repBox').onchange = e => {
+/* تقرير بشاشة كاملة: زر رجوع واضح، وزر طباعة/PDF */
+function openRepView(){
+  const from = $('#rFrom').value || thisMonth() + '-01';
+  const to = $('#rTo').value || today();
+  $('#repViewBody').innerHTML = monthReportHtml(from, to, true);
+  $('#repView').classList.add('open');
+  window.scrollTo(0, 0);
+}
+function closeRepView(){ $('#repView').classList.remove('open'); }
+document.addEventListener('change', e => {
   if(e.target.id !== 'rCost') return;
   const from = $('#rFrom').value || thisMonth() + '-01';
   const to = $('#rTo').value || today();
@@ -1350,14 +1375,12 @@ $('#repBox').onchange = e => {
   db.costs[from + '_' + to] = num(e.target.value);
   save();
   renderReports();
-};
-$('#repBox').onclick = e => { if(e.target.closest('#btnPdf')) printReport(); };
-function printReport(){
-  document.body.classList.add('printing');
-  const off = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', off); };
-  window.addEventListener('afterprint', off);
-  window.print();
-}
+});
+document.addEventListener('click', e => {
+  if(e.target.closest('#btnPdf')) { openRepView(); return; }
+  if(e.target.closest('#repBack')) { closeRepView(); return; }
+  if(e.target.closest('#repPrintBtn')) { window.print(); }
+});
 $('#curInput').onchange = () => { db.currency = $('#curInput').value.trim() || '$'; save(); renderAll(); };
 $('#tplSave').onclick = () => { db.tpl = $('#tplInput').value.trim() || DEFAULT_TPL; save(); toast(t('saved_tpl')); };
 $('#tplReset').onclick = () => { db.tpl = DEFAULT_TPL; save(); renderSettings(); toast(t('restored')); };
