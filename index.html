@@ -1255,6 +1255,7 @@ $('#bSave').onclick = () => {
   if(!(amt > 0)){ toast(t('need_amount')); return; }
   if(k !== 'usd' && !(qty > 0)){ toast(k === 'days' ? t('need_days') : t('need_gb')); return; }
   const date = $('#bDate').value || today();
+  const L = lang === 'en' ? 'en' : 'ar';
   const label = k === 'usd' ? BUY_LBL[L].usd : (qty + ' ' + BUY_LBL[L][k]);
   db.tx.push({id: uid(), cid: c.id, type: 'charge', amt, date, note: (lang === 'en' ? 'Purchase: ' : 'شراء: ') + label, ts: Date.now()});
   if($('#bUpd').checked){
