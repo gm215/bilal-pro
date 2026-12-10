@@ -285,6 +285,22 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   </div>
 </div></div>
 
+<!-- نافذة الدفع السريع -->
+<div class="modal" id="mQuick"><div class="box">
+  <h3 id="qName"></h3>
+  <div class="muted" id="qDue"></div>
+  <div class="big" id="qAmt" style="text-align:center;margin:16px 0">0</div>
+  <div id="qChips" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="good" id="qFull" style="flex:1" data-i18n="q_full"></button>
+    <button id="qClear" style="flex:1" data-i18n="q_clear"></button>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button class="primary" id="qSave" style="flex:1" data-i18n="save"></button>
+    <button id="qCancel" style="flex:1" data-i18n="cancel"></button>
+  </div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <div id="authGate">
@@ -391,7 +407,8 @@ ar: {
   bio_title:'فتح التطبيق بالبصمة أو الوجه', bio_hint:'بعد التفعيل، بيطلب بصمة أو وجه الجهاز كل ما تفتح التطبيق على هالتلفون. (إعداد لكل جهاز)',
   bio_on_btn:'تفعيل', bio_off_btn:'إلغاء القفل', bio_off_q:'إلغاء قفل البصمة على هالجهاز؟',
   bio_on:'تم تفعيل القفل', bio_off:'تم إلغاء القفل', bio_fail:'ما قدرت أفعّل القفل. تأكد إن جهازك فيه بصمة أو وجه مفعّلين',
-  lock_sub:'افتح التطبيق بالبصمة أو الوجه', lock_btn:'فتح', lock_fail:'ما انفتح. جرّب مرة ثانية'
+  lock_sub:'افتح التطبيق بالبصمة أو الوجه', lock_btn:'فتح', lock_fail:'ما انفتح. جرّب مرة ثانية',
+  q_pay:'دفع سريع', q_due:'المتبقي', q_full:'دفع كامل', q_clear:'مسح'
 },
 en: {
   app_name:'Bilal Pro', app_sub:'Internet service accounting', version:'Version',
@@ -450,7 +467,8 @@ en: {
   bio_title:'Unlock with fingerprint or face', bio_hint:'Once enabled, this device asks for fingerprint or face each time you open the app. (Per device)',
   bio_on_btn:'Enable', bio_off_btn:'Turn off lock', bio_off_q:'Turn off the biometric lock on this device?',
   bio_on:'Lock enabled', bio_off:'Lock turned off', bio_fail:'Could not enable the lock. Make sure fingerprint or face is set up on this device',
-  lock_sub:'Unlock with fingerprint or face', lock_btn:'Unlock', lock_fail:'Not unlocked. Try again'
+  lock_sub:'Unlock with fingerprint or face', lock_btn:'Unlock', lock_fail:'Not unlocked. Try again',
+  q_pay:'Quick pay', q_due:'Remaining', q_full:'Pay full', q_clear:'Clear'
 }
 };
 let lang = 'ar';
@@ -652,7 +670,8 @@ function renderCustomers(){
             <div class="meta">${esc(planText(r.c))} · ${esc(r.c.phone || t('no_phone'))} · ${lp ? t('last_pay') + ' ' + lp : t('never_paid')}</div>
           </div>
           <div class="end">${balTag(r.b)}</div>
-          <button class="danger small delBtn" data-del="${r.c.id}" aria-label="${t('del_cust')}">🗑️</button>
+          <button class="primary small qBtn" data-q="${r.c.id}" aria-label="${t('q_pay')}">💵</button>
+          <button class="danger small delBtn"data-del="${r.c.id}" aria-label="${t('del_cust')}">🗑️</button>
         </div>`;
       }).join('')
     : `<div class="card muted" style="text-align:center">${t('no_match')}</div>`;
@@ -998,6 +1017,8 @@ $('#btnContacts').onclick = async () => {
 
 $('#btnBillAll').onclick = billAll;
 $('#custList').onclick = e => {
+  const qb = e.target.closest('.qBtn');
+  if(qb){ e.stopPropagation(); openQuick(qb.dataset.q); return; }
   const del = e.target.closest('.delBtn');
   if(del){
     /* حذف من القائمة: يطلب تأكيد قبل ما يمسح */
@@ -1027,6 +1048,41 @@ $('#aQuick').onclick = () => {
   const amt = due > 0 ? Math.min(due, c.monthly || due) : (c.monthly || '');
   openTx('pay', amt, NOTE_SUB + ' ' + thisMonth());
 };
+/* ---------- الدفع السريع: أزرار +مبلغ بدل الكيبورد ---------- */
+let qId = null, qAmount = 0;
+function quickSteps(){ return db.currency === '$' ? [5, 10, 20] : [50000, 100000, 200000]; }
+function qRedraw(){ $('#qAmt').textContent = fmt(qAmount); }
+function openQuick(cid){
+  const c = cust(cid);
+  if(!c) return;
+  const due = balance(cid);
+  if(due <= 0){ toast(t('settled_msg')); return; }
+  qId = cid;
+  qAmount = 0;
+  $('#qName').textContent = c.name;
+  $('#qDue').textContent = t('q_due') + ': ' + fmt(due);
+  $('#qChips').innerHTML = quickSteps().map(s => `<button class="chip" data-step="${s}">+${fmt(s)}</button>`).join('');
+  qRedraw();
+  $('#mQuick').classList.add('open');
+}
+$('#qChips').onclick = e => {
+  const b = e.target.closest('[data-step]');
+  if(!b) return;
+  qAmount = Math.min(balance(qId), qAmount + Number(b.dataset.step));
+  qRedraw();
+};
+$('#qFull').onclick = () => { qAmount = Math.max(0, balance(qId)); qRedraw(); };
+$('#qClear').onclick = () => { qAmount = 0; qRedraw(); };
+$('#qCancel').onclick = () => $('#mQuick').classList.remove('open');
+$('#qSave').onclick = () => {
+  if(!(qAmount > 0)){ toast(t('need_amount')); return; }
+  db.tx.push({id:uid(), cid:qId, type:'pay', amt:qAmount, date:today(), note:'', ts:Date.now(), method:'كاش', channel:'كاش'});
+  save();
+  $('#mQuick').classList.remove('open');
+  renderAll();
+  toast(t('pay_saved'));
+};
+
 /* تقرير الزبون: المفوتر والمدفوع والمتبقي (نص عربي ثابت للزبون) */
 function reportFor(c){
   const charged = db.tx.filter(x => x.cid === c.id && x.type === 'charge').reduce((s,x) => s + num(x.amt), 0);
