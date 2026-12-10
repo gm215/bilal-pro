@@ -185,6 +185,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
     </div>
     <div id="custList"></div>
     <button id="btnBillAll" style="width:100%;margin-top:4px" data-i18n="bill_month"></button>
+    <button id="btnOld" style="width:100%;margin-top:6px" data-i18n="old_btn"></button>
   </section>
 
   <!-- تفاصيل الزبون -->
@@ -400,6 +401,15 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   <div id="repViewBody"></div>
 </div>
 
+<div class="modal" id="mOld"><div class="box">
+  <h3 data-i18n="old_title"></h3>
+  <div class="muted" data-i18n="old_hint"></div>
+  <textarea id="oldTxt" rows="9" style="width:100%;direction:ltr;text-align:start;margin-top:10px" placeholder="Ahmad	70000000	2024-03-01	gb	10	25000	300000	200000"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="primary" id="oldGo" style="flex:1" data-i18n="old_go"></button>
+    <button id="oldCancel" style="flex:1" data-i18n="cancel"></button>
+  </div>
+</div></div>
 <div id="pullHint">⬇ اسحب للتحديث</div>
 <div class="toast" id="toast"></div>
 
@@ -510,6 +520,7 @@ ar: {
   lock_sub:'افتح التطبيق بالبصمة أو الوجه', lock_btn:'فتح', lock_fail:'ما انفتح. جرّب مرة ثانية',
   q_pay:'دفع سريع', q_due:'المتبقي', q_full:'دفع كامل', q_clear:'مسح',
   q_pay_btn:'تسديد دفعة', rep_from:'من تاريخ', rep_to:'إلى تاريخ', late_note:n=>`متأخر ${n} يوم عن آخر دفعة`,
+  old_btn:'📋 زبائن قديمة (لصق)', old_title:'إضافة زبائن قديمة', old_hint:'سطر لكل زبون بهالترتيب: الاسم، الرقم، تاريخ الاشتراك (YYYY-MM-DD)، النوع (gb أو days أو usd)، الكمية، السعر الشهري، إجمالي المفوتر، إجمالي المدفوع. افصل بين الخانات بـ Tab (من إكسل) أو بفاصلة، وما تحط فواصل بالأرقام. المفوتر والمدفوع بيتسجلوا بتاريخ الاشتراك، فما بيأثروا على تحصيل هذا الشهر.', old_go:'استيراد', old_note_charge:'اشتراك قديم (مُدخل)', old_note_pay:'دفعات قديمة (مُدخلة)', old_done:n=>`تم إضافة ${n} زبون`, old_bad:n=>`أسطر ما انقرأت: ${n}`,
   prom_title:'وعد بالدفع', prom_date:'تاريخ الدفع اللي وعد فيه', prom_note:'ملاحظة', prom_note_ph:'مثلاً: بدفع بعد الراتب', prom_save:'حفظ الوعد', prom_clear:'مسح الوعد',
   prom_late:n=>`انتهى موعده قبل ${n} يوم`, prom_today:'موعد الدفع اليوم', prom_in:n=>`باقي ${n} أيام على موعد الدفع`, prom_need_date:'اختار تاريخ الوعد', prom_cleared:'تم مسح الوعد', rep_title:'تقرير شهر', rep_cost:'تكلفة الشهر (اختياري، لحساب الربح)', rep_profit:'الربح (المحصّل - التكلفة)', rep_pdf:'🖨️ حفظ كـ PDF أو طباعة', rep_name:'الزبون', rep_what:'شو اشترى', rep_billed:'المفوتر', rep_paid:'المدفوع', rep_bal:'الرصيد الآن', rep_total:'المجموع', rep_owed:'عليهم', full_btn:'دفع كامل', full_q:(n,a)=>`تأكيد: الزبون "${n}" دفع كامل المبلغ (${a})؟`, full_done:n=>`تم تسجيل الدفع الكامل لـ ${n}`
 },
@@ -573,6 +584,7 @@ en: {
   lock_sub:'Unlock with fingerprint or face', lock_btn:'Unlock', lock_fail:'Not unlocked. Try again',
   q_pay:'Quick pay', q_due:'Remaining', q_full:'Pay full', q_clear:'Clear',
   q_pay_btn:'Partial payment', rep_from:'From date', rep_to:'To date', late_note:n=>`${n} days since last payment`,
+  old_btn:'📋 Old customers (paste)', old_title:'Add old customers', old_hint:'One line per customer: name, phone, subscription date (YYYY-MM-DD), type (gb, days or usd), quantity, monthly price, total billed, total paid. Separate fields with Tab (from Excel) or commas, and no commas inside numbers. Billed and paid are recorded on the subscription date, so they do not affect this month\'s collections.', old_go:'Import', old_note_charge:'Old subscription (imported)', old_note_pay:'Old payments (imported)', old_done:n=>`Added ${n} customers`, old_bad:n=>`Lines not read: ${n}`,
   prom_title:'Payment promise', prom_date:'Promised payment date', prom_note:'Note', prom_note_ph:'e.g. paying after salary', prom_save:'Save promise', prom_clear:'Clear promise',
   prom_late:n=>`Promise date passed ${n} days ago`, prom_today:'Promised to pay today', prom_in:n=>`${n} days until promised payment`, prom_need_date:'Pick a promise date', prom_cleared:'Promise cleared', rep_title:'Monthly report', rep_cost:'Month cost (optional, for profit)', rep_profit:'Profit (collected - cost)', rep_pdf:'🖨️ Save as PDF or print', rep_name:'Customer', rep_what:'Purchased', rep_billed:'Billed', rep_paid:'Paid', rep_bal:'Balance now', rep_total:'Total', rep_owed:'owed', full_btn:'Pay full', full_q:(n,a)=>`Confirm: customer "${n}" paid the full amount (${a})?`, full_done:n=>`Full payment recorded for ${n}`
 }
@@ -1282,6 +1294,33 @@ $('#btnContacts').onclick = async () => {
 };
 
 $('#btnBillAll').onclick = billAll;
+
+/* ---------- إدخال زبائن قديمة بتاريخ اشتراكهم الأصلي ---------- */
+$('#btnOld').onclick = () => $('#mOld').classList.add('open');
+$('#oldCancel').onclick = () => $('#mOld').classList.remove('open');
+$('#oldGo').onclick = () => {
+  const lines = $('#oldTxt').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  let ok = 0; const bad = [];
+  lines.forEach((ln, i) => {
+    const p = (ln.includes('\t') ? ln.split('\t') : ln.split(',')).map(s => s.trim());
+    const [name, phone = '', date = '', kind = 'gb', qty = '0', monthly = '0', billed = '0', paid = '0'] = p;
+    if(!name){ bad.push(i + 1); return; }
+    const k = ['gb', 'days', 'usd'].includes(kind) ? kind : 'gb';
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today();
+    const q = k === 'usd' ? 0 : num(qty);
+    const cid = uid();
+    db.customers.push({id: cid, name, phone, planType: k, planQty: q, gb: k === 'gb' ? q : 0, monthly: num(monthly), subDate: d, notes: '', promise: null});
+    const b = num(billed), pd = num(paid);
+    if(b > 0) db.tx.push({id: uid(), cid, type: 'charge', amt: b, date: d, note: t('old_note_charge'), ts: Date.now()});
+    if(pd > 0) db.tx.push({id: uid(), cid, type: 'pay', amt: pd, date: d, note: t('old_note_pay'), ts: Date.now() + 1, method: 'كاش', channel: 'كاش'});
+    ok++;
+  });
+  save();
+  $('#mOld').classList.remove('open');
+  $('#oldTxt').value = '';
+  renderAll();
+  toast(t('old_done', ok) + (bad.length ? ' · ' + t('old_bad', bad.join('، ')) : ''));
+};
 $('#custList').onclick = e => {
   const fb = e.target.closest('.fullBtn');
   if(fb){ e.stopPropagation(); payFull(fb.dataset.full); return; }
