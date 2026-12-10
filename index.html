@@ -100,6 +100,14 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .wx-r{text-align:end}
 .wx-temp{font-size:26px;font-weight:800}
 .wx-desc{font-size:13px;opacity:.9;margin-top:2px}
+.rtab{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}
+.rtab th,.rtab td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:start;vertical-align:top}
+.rtab thead th{color:var(--muted);font-weight:700}
+.rtab tfoot th{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+body.printing *{visibility:hidden}
+body.printing #repPrint,body.printing #repPrint *{visibility:visible}
+body.printing #repPrint{position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none;background:#fff;color:#000;padding:12px}
+body.printing .noprint{display:none!important}
 .rowbtns{display:flex;flex-direction:column;gap:6px;flex:none}
 .rowbtns button{white-space:nowrap;font-size:12px;padding:6px 9px}
 #authGate,#lockGate{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#3b82f6 100%);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
@@ -376,7 +384,7 @@ ar: {
   f_all:'الكل', f_owe:'عليه', f_paid:'مسدد', f_credit:'له رصيد', f_late:'متأخر',
   s_customers:'عدد الزبائن', s_owing:'عليهم مستحقات', s_due:'إجمالي المستحقات', s_collected:'محصّل هذا الشهر',
   no_match:'لا يوجد زبائن بهذا الفلتر.', bill_month:'🧾 تحصيل اشتراكات هذا الشهر',
-  back:'رجوع', act_pay:'تسجيل دفعة', act_quick:'دفع الاشتراك', act_quick_done:'اشتراك هذا الشهر مدفوع', act_charge:'فاتورة يدوية', act_wa:'تذكير واتساب', act_report:'تقرير واتساب',
+  back:'رجوع', act_pay:'تسجيل دفعة', act_quick:'دفع الاشتراك', act_quick_done:'اشتراك هذا الشهر مدفوع', act_charge:'شراء جديد', act_wa:'تذكير واتساب', act_report:'تقرير واتساب',
   hist:'سجل الحركات', hist_empty:'لا توجد حركات بعد.', print:'🖨️ طباعة الكشف', edit:'✏️ تعديل', del_cust:'🗑️ حذف الزبون',
   due_label:'المبلغ المستحق', credit_label:'رصيد له عندنا', settled:'مسدد ✓', no_phone:'بدون رقم', per_month:'/ شهر',
   since:'مشتركة منذ', days:'يوم', expires:'ينتهي', left:'باقي', expired:'منتهي منذ', last_pay:'آخر دفعة', never_paid:'ما دفع بعد',
@@ -428,7 +436,7 @@ ar: {
   bio_on:'تم تفعيل القفل', bio_off:'تم إلغاء القفل', bio_fail:'ما قدرت أفعّل القفل. تأكد إن جهازك فيه بصمة أو وجه مفعّلين',
   lock_sub:'افتح التطبيق بالبصمة أو الوجه', lock_btn:'فتح', lock_fail:'ما انفتح. جرّب مرة ثانية',
   q_pay:'دفع سريع', q_due:'المتبقي', q_full:'دفع كامل', q_clear:'مسح',
-  q_pay_btn:'تسديد دفعة', full_btn:'دفع كامل', full_q:(n,a)=>`تأكيد: الزبون "${n}" دفع كامل المبلغ (${a})؟`, full_done:n=>`تم تسجيل الدفع الكامل لـ ${n}`
+  q_pay_btn:'تسديد دفعة', rep_title:'تقرير شهر', rep_cost:'تكلفة الشهر (اختياري، لحساب الربح)', rep_profit:'الربح (المحصّل - التكلفة)', rep_pdf:'🖨️ حفظ كـ PDF أو طباعة', rep_name:'الزبون', rep_what:'شو اشترى', rep_billed:'المفوتر', rep_paid:'المدفوع', rep_bal:'الرصيد الآن', rep_total:'المجموع', rep_owed:'عليهم', full_btn:'دفع كامل', full_q:(n,a)=>`تأكيد: الزبون "${n}" دفع كامل المبلغ (${a})؟`, full_done:n=>`تم تسجيل الدفع الكامل لـ ${n}`
 },
 en: {
   app_name:'Bilal Pro', app_sub:'Internet service accounting', version:'Version',
@@ -437,7 +445,7 @@ en: {
   f_all:'All', f_owe:'Owing', f_paid:'Settled', f_credit:'Credit', f_late:'Late',
   s_customers:'Customers', s_owing:'Owing', s_due:'Total due', s_collected:'Collected this month',
   no_match:'No customers match this filter.', bill_month:'🧾 Bill this month\'s subscriptions',
-  back:'Back', act_pay:'Record payment', act_quick:'Pay subscription', act_quick_done:'Paid for this month', act_charge:'Manual invoice', act_wa:'WhatsApp reminder', act_report:'WhatsApp report',
+  back:'Back', act_pay:'Record payment', act_quick:'Pay subscription', act_quick_done:'Paid for this month', act_charge:'New purchase', act_wa:'WhatsApp reminder', act_report:'WhatsApp report',
   hist:'Transactions', hist_empty:'No transactions yet.', print:'🖨️ Print statement', edit:'✏️ Edit', del_cust:'🗑️ Delete customer',
   due_label:'Amount due', credit_label:'Credit balance', settled:'Settled ✓', no_phone:'No number', per_month:'/ month',
   since:'Subscribed since', days:'days', expires:'Expires', left:'left', expired:'expired', last_pay:'Last payment', never_paid:'No payment yet',
@@ -489,7 +497,7 @@ en: {
   bio_on:'Lock enabled', bio_off:'Lock turned off', bio_fail:'Could not enable the lock. Make sure fingerprint or face is set up on this device',
   lock_sub:'Unlock with fingerprint or face', lock_btn:'Unlock', lock_fail:'Not unlocked. Try again',
   q_pay:'Quick pay', q_due:'Remaining', q_full:'Pay full', q_clear:'Clear',
-  q_pay_btn:'Partial payment', full_btn:'Pay full', full_q:(n,a)=>`Confirm: customer "${n}" paid the full amount (${a})?`, full_done:n=>`Full payment recorded for ${n}`
+  q_pay_btn:'Partial payment', rep_title:'Monthly report', rep_cost:'Month cost (optional, for profit)', rep_profit:'Profit (collected - cost)', rep_pdf:'🖨️ Save as PDF or print', rep_name:'Customer', rep_what:'Purchased', rep_billed:'Billed', rep_paid:'Paid', rep_bal:'Balance now', rep_total:'Total', rep_owed:'owed', full_btn:'Pay full', full_q:(n,a)=>`Confirm: customer "${n}" paid the full amount (${a})?`, full_done:n=>`Full payment recorded for ${n}`
 }
 };
 let lang = 'ar';
@@ -930,6 +938,43 @@ async function copyReminder(id){
 }
 
 /* ---------- التقارير ---------- */
+/* تقرير الشهر: كل زبون، شو اشترى، المفوتر والمدفوع والرصيد، والربح */
+function monthReportHtml(m){
+  const inM = x => x.date.startsWith(m);
+  const rows = db.customers.map(c => {
+    const charges = db.tx.filter(x => x.cid === c.id && x.type === 'charge' && inM(x));
+    const pays = db.tx.filter(x => x.cid === c.id && x.type === 'pay' && inM(x));
+    const billed = charges.reduce((s,x) => s + num(x.amt), 0);
+    const paid = pays.reduce((s,x) => s + num(x.amt), 0);
+    const what = [...new Set(charges.map(x => (x.note || '').startsWith(NOTE_SUB) ? planText(c) : (x.note || t('tag_invoice'))))].join('، ');
+    return {name: c.name, what, billed, paid, bal: balance(c.id)};
+  }).filter(r => r.billed || r.paid || r.bal);
+  const totBilled = rows.reduce((s,r) => s + r.billed, 0);
+  const totPaid = rows.reduce((s,r) => s + r.paid, 0);
+  const owedNow = rows.filter(r => r.bal > 0).reduce((s,r) => s + r.bal, 0);
+  const cost = num((db.costs || {})[m]);
+  const profit = totPaid - cost;
+  return `<div class="card" id="repPrint">
+    <h3 style="margin:0 0 2px">${t('rep_title')} ${m}</h3>
+    <div class="muted" style="margin-bottom:10px">${t('app_name')} · ${t('app_sub')}</div>
+    <div class="row" style="margin-bottom:12px">
+      <label style="flex:1;margin:0">${t('rep_cost')}</label>
+      <input id="rCost" type="number" min="0" step="any" value="${cost || ''}" style="flex:1" class="noprint">
+    </div>
+    <div style="overflow-x:auto">
+    <table class="rtab">
+      <thead><tr><th>${t('rep_name')}</th><th>${t('rep_what')}</th><th>${t('rep_billed')}</th><th>${t('rep_paid')}</th><th>${t('rep_bal')}</th></tr></thead>
+      <tbody>${rows.length ? rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.what)}</td><td>${fmt(r.billed)}</td><td>${fmt(r.paid)}</td><td>${fmt(r.bal)}</td></tr>`).join('') : `<tr><td colspan="5" class="muted">${t('no_pays')}</td></tr>`}</tbody>
+      <tfoot><tr><th>${t('rep_total')}</th><th></th><th>${fmt(totBilled)}</th><th>${fmt(totPaid)}</th><th>${fmt(owedNow)} ${t('rep_owed')}</th></tr></tfoot>
+    </table>
+    </div>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat green"><div class="l">${t('rep_paid')}</div><div class="v paid">${fmt(totPaid)}</div></div>
+      <div class="stat"><div class="l">${t('rep_profit')}</div><div class="v ${profit >= 0 ? 'paid' : 'owe'}">${fmt(profit)}</div></div>
+    </div>
+    <button class="primary noprint" id="btnPdf" style="width:100%">${t('rep_pdf')}</button>
+  </div>`;
+}
 function renderReports(){
   const m = $('#rMonth').value || thisMonth();
   const inM = (x, mm) => x.date.startsWith(mm);
@@ -950,6 +995,7 @@ function renderReports(){
   const max = Math.max(1, ...vals);
 
   $('#repBox').innerHTML = `
+    ${monthReportHtml(m)}
     <div class="stats">
       <div class="stat green"><div class="l">${t('collected_m')}</div><div class="v paid">${fmt(collected)}</div></div>
       <div class="stat"><div class="l">${t('billed_m')}</div><div class="v">${fmt(billed)}</div></div>
@@ -1209,6 +1255,21 @@ $('#cCancel').onclick = () => $('#mCust').classList.remove('open');
 $('#cType').onchange = syncType;
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if(e.target === m) m.classList.remove('open'); });
 $('#rMonth').onchange = renderReports;
+$('#repBox').onchange = e => {
+  if(e.target.id !== 'rCost') return;
+  const m = $('#rMonth').value || thisMonth();
+  db.costs = db.costs || {};
+  db.costs[m] = num(e.target.value);
+  save();
+  renderReports();
+};
+$('#repBox').onclick = e => { if(e.target.closest('#btnPdf')) printReport(); };
+function printReport(){
+  document.body.classList.add('printing');
+  const off = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', off); };
+  window.addEventListener('afterprint', off);
+  window.print();
+}
 $('#curInput').onchange = () => { db.currency = $('#curInput').value.trim() || '$'; save(); renderAll(); };
 $('#tplSave').onclick = () => { db.tpl = $('#tplInput').value.trim() || DEFAULT_TPL; save(); toast(t('saved_tpl')); };
 $('#tplReset').onclick = () => { db.tpl = DEFAULT_TPL; save(); renderSettings(); toast(t('restored')); };
