@@ -1394,8 +1394,14 @@ const REP_CSS = `<style>
 .rep .l{font-size:12px;color:#666}.rep .v{font-size:18px;font-weight:700}
 .rep .noprint,.rep button,.rep input{display:none}
 </style>`;
-async function reportToJpeg(bodyHtml){
+async function reportToJpeg(rawHtml){
   const W = 794;
+  /* نحوّل HTML لصيغة XML صحيحة (الـ SVG بيتطلب ذلك): نشيل الأزرار ونحوّل حقل الإدخال لنص */
+  const holder = document.createElement('div');
+  holder.innerHTML = rawHtml;
+  holder.querySelectorAll('button').forEach(b => b.remove());
+  holder.querySelectorAll('input').forEach(i => { const s = document.createElement('span'); s.textContent = i.value; i.replaceWith(s); });
+  const bodyHtml = new XMLSerializer().serializeToString(holder);
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;left:-10000px;top:0';
   probe.innerHTML = REP_CSS + `<div class="rep">${bodyHtml}</div>`;
