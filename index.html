@@ -94,6 +94,12 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .hidden{display:none!important}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:20;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .ver{font-size:11px;opacity:.8}
+.wx{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#0ea5e9 0%,#2563eb 100%);color:#fff;border-radius:var(--r);padding:14px 16px;margin-bottom:12px;box-shadow:0 6px 16px rgba(37,99,235,.25)}
+.wx-time{font-size:30px;font-weight:800;direction:ltr;text-align:start;letter-spacing:.5px}
+.wx-date{font-size:13px;opacity:.9;margin-top:2px}
+.wx-r{text-align:end}
+.wx-temp{font-size:26px;font-weight:800}
+.wx-desc{font-size:13px;opacity:.9;margin-top:2px}
 .rowbtns{display:flex;flex-direction:column;gap:6px;flex:none}
 .rowbtns button{white-space:nowrap;font-size:12px;padding:6px 9px}
 #authGate,#lockGate{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#3b82f6 100%);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
@@ -125,6 +131,16 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 <main>
   <!-- الزبائن -->
   <section id="v-customers">
+    <div class="wx">
+      <div>
+        <div class="wx-time" id="wxTime">--:--</div>
+        <div class="wx-date" id="wxDate"></div>
+      </div>
+      <div class="wx-r">
+        <div class="wx-temp" id="wxTemp">--</div>
+        <div class="wx-desc" id="wxDesc"></div>
+      </div>
+    </div>
     <div class="stats" id="stats"></div>
     <div class="card" style="padding:10px 12px">
       <div class="row" style="flex-wrap:nowrap">
@@ -495,6 +511,7 @@ function applyStatic(){
   $('#aboutLbl').textContent = t('about', APP_VERSION);
   $('#aLang').textContent = t('lang_btn');
   renderBio();
+  if(typeof tickClock === 'function'){ tickClock(); renderWx(); }
 }
 function setLang(l){
   lang = l;
@@ -676,7 +693,6 @@ function renderCustomers(){
           </div>
           <div class="end">${balTag(r.b)}</div>
           <div class="rowbtns">
-            <button class="primary small qBtn" data-q="${r.c.id}">💵 ${t('q_pay_btn')}</button>
             <button class="good small fullBtn" data-full="${r.c.id}" ${r.b > 0 ? '' : 'disabled'}>✅ ${t('full_btn')}</button>
           </div>
         </div>`;
@@ -1024,8 +1040,6 @@ $('#btnContacts').onclick = async () => {
 
 $('#btnBillAll').onclick = billAll;
 $('#custList').onclick = e => {
-  const qb = e.target.closest('.qBtn');
-  if(qb){ e.stopPropagation(); openQuick(qb.dataset.q); return; }
   const fb = e.target.closest('.fullBtn');
   if(fb){ e.stopPropagation(); payFull(fb.dataset.full); return; }
   const el = e.target.closest('.item');
@@ -1055,6 +1069,48 @@ async function hardRefresh(){
   location.reload();
 }
 $('#btnRefresh').onclick = hardRefresh;
+
+/* ---------- الساعة والتاريخ والطقس ---------- */
+function tickClock(){
+  const d = new Date();
+  const loc = lang === 'en' ? 'en-US' : 'ar-LB';
+  $('#wxTime').textContent = d.toLocaleTimeString(loc, {hour:'2-digit', minute:'2-digit'});
+  $('#wxDate').textContent = d.toLocaleDateString(loc, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+const WX = {
+  0:['☀️','صافي','Clear'], 1:['🌤️','غيوم قليلة','Mostly clear'], 2:['⛅','غائم جزئياً','Partly cloudy'], 3:['☁️','غائم','Overcast'],
+  45:['🌫️','ضباب','Fog'], 48:['🌫️','ضباب','Fog'], 51:['🌦️','رذاذ','Drizzle'], 53:['🌦️','رذاذ','Drizzle'], 55:['🌦️','رذاذ','Drizzle'],
+  61:['🌧️','مطر خفيف','Light rain'], 63:['🌧️','مطر','Rain'], 65:['🌧️','مطر غزير','Heavy rain'],
+  71:['🌨️','ثلج خفيف','Light snow'], 73:['🌨️','ثلج','Snow'], 75:['❄️','ثلج كثيف','Heavy snow'],
+  80:['🌦️','زخات','Showers'], 81:['🌧️','زخات','Showers'], 82:['⛈️','زخات قوية','Heavy showers'],
+  95:['⛈️','عاصفة رعدية','Thunderstorm'], 96:['⛈️','عاصفة رعدية','Thunderstorm'], 99:['⛈️','عاصفة رعدية','Thunderstorm']
+};
+let lastWx = null;
+function renderWx(){
+  if(!lastWx){ $('#wxTemp').textContent = '--'; $('#wxDesc').textContent = ''; return; }
+  const code = WX[lastWx.code] || ['🌡️', '', ''];
+  $('#wxTemp').textContent = code[0] + ' ' + lastWx.temp + '°';
+  $('#wxDesc').textContent = code[lang === 'en' ? 2 : 1];
+}
+async function loadWeather(lat, lon){
+  try{
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+    const w = (await r.json()).current_weather;
+    lastWx = {temp: Math.round(w.temperature), code: w.weathercode};
+    renderWx();
+  }catch(e){}
+}
+function startWeather(){
+  /* الموقع للطقس فقط. إذا رفضت الإذن، بيعرض طقس بيروت */
+  const fallback = () => loadWeather(33.89, 35.50);
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(p => loadWeather(p.coords.latitude.toFixed(2), p.coords.longitude.toFixed(2)), fallback, {timeout: 8000, maximumAge: 1800000});
+  } else fallback();
+}
+tickClock();
+setInterval(tickClock, 15000);
+startWeather();
+setInterval(startWeather, 1800000);
 $('#debtList').onclick = e => {
   const wa = e.target.closest('[data-wa]');
   if(wa){ const c = cust(wa.dataset.wa); if(c){ c.lastSent = today(); save(); setTimeout(renderDebts, 400); } return; }
