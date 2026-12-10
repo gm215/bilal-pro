@@ -367,7 +367,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 <div id="repView">
   <div class="repTop">
     <button id="repBack" type="button">← رجوع</button>
-    <button id="repPrintBtn" class="primary" type="button">🖨️ طباعة / حفظ PDF</button>
+    <button id="repPrintBtn" class="primary" type="button">⬇️ حفظ كـ PDF</button>
   </div>
   <div id="repViewBody"></div>
 </div>
@@ -1380,8 +1380,79 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   if(e.target.closest('#btnPdf')) { openRepView(); return; }
   if(e.target.closest('#repBack')) { closeRepView(); return; }
-  if(e.target.closest('#repPrintBtn')) { printReport(); }
+  if(e.target.closest('#repPrintBtn')) { savePdf(); }
 });
+/* حفظ التقرير كملف PDF مباشرة (بدون نافذة طباعة): نرسم التقرير صورة ونغلّفها بملف PDF */
+const REP_CSS = `<style>
+.rep{font-family:system-ui,Tahoma,Arial,sans-serif;color:#111;background:#fff;padding:24px;width:794px;box-sizing:border-box;direction:rtl}
+.rep h3{margin:0 0 4px;font-size:20px}.rep .muted{color:#666;font-size:13px}
+.rep table{width:100%;border-collapse:collapse;font-size:13px}
+.rep th,.rep td{border-bottom:1px solid #ddd;padding:6px 5px;text-align:start;vertical-align:top}
+.rep tfoot th{border-top:2px solid #111}
+.rep .stats{display:flex;gap:8px;margin-top:12px}
+.rep .stat{flex:1;border:1px solid #ddd;border-radius:8px;padding:8px}
+.rep .l{font-size:12px;color:#666}.rep .v{font-size:18px;font-weight:700}
+.rep .noprint,.rep button,.rep input{display:none}
+</style>`;
+async function reportToJpeg(bodyHtml){
+  const W = 794;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;left:-10000px;top:0';
+  probe.innerHTML = REP_CSS + `<div class="rep">${bodyHtml}</div>`;
+  document.body.appendChild(probe);
+  const H = probe.querySelector('.rep').scrollHeight;
+  probe.remove();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${REP_CSS}<div class="rep">${bodyHtml}</div></div></foreignObject></svg>`;
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = W * 2; c.height = H * 2;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+  return {b64: c.toDataURL('image/jpeg', 0.92).split(',')[1], w: c.width, h: c.height};
+}
+function buildPdf(jpg){
+  const pw = 595, ph = Math.round(595 * jpg.h / jpg.w * 100) / 100;
+  const enc = new TextEncoder();
+  const bin = Uint8Array.from(atob(jpg.b64), ch => ch.charCodeAt(0));
+  const parts = []; let len = 0; const offs = [];
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  push('%PDF-1.4\n');
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n${body}\nendobj\n`); };
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+  offs[4] = len;
+  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${jpg.w} /Height ${jpg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>\nstream\n`);
+  push(bin);
+  push('\nendstream\nendobj\n');
+  const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im1 Do Q`;
+  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xref = len;
+  let x = 'xref\n0 6\n0000000000 65535 f \n';
+  for(let i = 1; i <= 5; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  push(x);
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, {type: 'application/pdf'});
+}
+async function savePdf(){
+  const from = $('#rFrom').value || thisMonth() + '-01';
+  const to = $('#rTo').value || today();
+  try{
+    const jpg = await reportToJpeg(monthReportHtml(from, to, true));
+    const blob = buildPdf(jpg);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `report-${from}-${to}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast(lang === 'en' ? 'PDF created' : 'تم إنشاء ملف PDF');
+  }catch(e){
+    printReport();
+  }
+}
 /* window.print() ما بيشتغل على بعض التلفونات (ويب-آب). بنفتح التقرير بصفحة لحالها فيها زر طباعة */
 function printReport(){
   const from = $('#rFrom').value || thisMonth() + '-01';
