@@ -194,8 +194,10 @@ body.printing .noprint{display:none!important}
   <!-- التقارير -->
   <section id="v-reports" class="hidden">
     <div class="card">
-      <label data-i18n="month"></label>
-      <input type="month" id="rMonth">
+      <div class="row">
+        <div style="flex:1"><label data-i18n="rep_from"></label><input type="date" id="rFrom"></div>
+        <div style="flex:1"><label data-i18n="rep_to"></label><input type="date" id="rTo"></div>
+      </div>
     </div>
     <div id="repBox"></div>
   </section>
@@ -436,7 +438,7 @@ ar: {
   bio_on:'تم تفعيل القفل', bio_off:'تم إلغاء القفل', bio_fail:'ما قدرت أفعّل القفل. تأكد إن جهازك فيه بصمة أو وجه مفعّلين',
   lock_sub:'افتح التطبيق بالبصمة أو الوجه', lock_btn:'فتح', lock_fail:'ما انفتح. جرّب مرة ثانية',
   q_pay:'دفع سريع', q_due:'المتبقي', q_full:'دفع كامل', q_clear:'مسح',
-  q_pay_btn:'تسديد دفعة', rep_title:'تقرير شهر', rep_cost:'تكلفة الشهر (اختياري، لحساب الربح)', rep_profit:'الربح (المحصّل - التكلفة)', rep_pdf:'🖨️ حفظ كـ PDF أو طباعة', rep_name:'الزبون', rep_what:'شو اشترى', rep_billed:'المفوتر', rep_paid:'المدفوع', rep_bal:'الرصيد الآن', rep_total:'المجموع', rep_owed:'عليهم', full_btn:'دفع كامل', full_q:(n,a)=>`تأكيد: الزبون "${n}" دفع كامل المبلغ (${a})؟`, full_done:n=>`تم تسجيل الدفع الكامل لـ ${n}`
+  q_pay_btn:'تسديد دفعة', rep_from:'من تاريخ', rep_to:'إلى تاريخ', rep_title:'تقرير شهر', rep_cost:'تكلفة الشهر (اختياري، لحساب الربح)', rep_profit:'الربح (المحصّل - التكلفة)', rep_pdf:'🖨️ حفظ كـ PDF أو طباعة', rep_name:'الزبون', rep_what:'شو اشترى', rep_billed:'المفوتر', rep_paid:'المدفوع', rep_bal:'الرصيد الآن', rep_total:'المجموع', rep_owed:'عليهم', full_btn:'دفع كامل', full_q:(n,a)=>`تأكيد: الزبون "${n}" دفع كامل المبلغ (${a})؟`, full_done:n=>`تم تسجيل الدفع الكامل لـ ${n}`
 },
 en: {
   app_name:'Bilal Pro', app_sub:'Internet service accounting', version:'Version',
@@ -497,7 +499,7 @@ en: {
   bio_on:'Lock enabled', bio_off:'Lock turned off', bio_fail:'Could not enable the lock. Make sure fingerprint or face is set up on this device',
   lock_sub:'Unlock with fingerprint or face', lock_btn:'Unlock', lock_fail:'Not unlocked. Try again',
   q_pay:'Quick pay', q_due:'Remaining', q_full:'Pay full', q_clear:'Clear',
-  q_pay_btn:'Partial payment', rep_title:'Monthly report', rep_cost:'Month cost (optional, for profit)', rep_profit:'Profit (collected - cost)', rep_pdf:'🖨️ Save as PDF or print', rep_name:'Customer', rep_what:'Purchased', rep_billed:'Billed', rep_paid:'Paid', rep_bal:'Balance now', rep_total:'Total', rep_owed:'owed', full_btn:'Pay full', full_q:(n,a)=>`Confirm: customer "${n}" paid the full amount (${a})?`, full_done:n=>`Full payment recorded for ${n}`
+  q_pay_btn:'Partial payment', rep_from:'From date', rep_to:'To date', rep_title:'Monthly report', rep_cost:'Month cost (optional, for profit)', rep_profit:'Profit (collected - cost)', rep_pdf:'🖨️ Save as PDF or print', rep_name:'Customer', rep_what:'Purchased', rep_billed:'Billed', rep_paid:'Paid', rep_bal:'Balance now', rep_total:'Total', rep_owed:'owed', full_btn:'Pay full', full_q:(n,a)=>`Confirm: customer "${n}" paid the full amount (${a})?`, full_done:n=>`Full payment recorded for ${n}`
 }
 };
 let lang = 'ar';
@@ -939,11 +941,12 @@ async function copyReminder(id){
 
 /* ---------- التقارير ---------- */
 /* تقرير الشهر: كل زبون، شو اشترى، المفوتر والمدفوع والرصيد، والربح */
-function monthReportHtml(m){
-  const inM = x => x.date.startsWith(m);
+function monthReportHtml(from, to){
+  const inR = x => x.date >= from && x.date <= to;
+  const ck = from + '_' + to;
   const rows = db.customers.map(c => {
-    const charges = db.tx.filter(x => x.cid === c.id && x.type === 'charge' && inM(x));
-    const pays = db.tx.filter(x => x.cid === c.id && x.type === 'pay' && inM(x));
+    const charges = db.tx.filter(x => x.cid === c.id && x.type === 'charge' && inR(x));
+    const pays = db.tx.filter(x => x.cid === c.id && x.type === 'pay' && inR(x));
     const billed = charges.reduce((s,x) => s + num(x.amt), 0);
     const paid = pays.reduce((s,x) => s + num(x.amt), 0);
     const what = [...new Set(charges.map(x => (x.note || '').startsWith(NOTE_SUB) ? planText(c) : (x.note || t('tag_invoice'))))].join('، ');
@@ -952,10 +955,10 @@ function monthReportHtml(m){
   const totBilled = rows.reduce((s,r) => s + r.billed, 0);
   const totPaid = rows.reduce((s,r) => s + r.paid, 0);
   const owedNow = rows.filter(r => r.bal > 0).reduce((s,r) => s + r.bal, 0);
-  const cost = num((db.costs || {})[m]);
+  const cost = num((db.costs || {})[ck]);
   const profit = totPaid - cost;
   return `<div class="card" id="repPrint">
-    <h3 style="margin:0 0 2px">${t('rep_title')} ${m}</h3>
+    <h3 style="margin:0 0 2px">${t('rep_title')} ${from} → ${to}</h3>
     <div class="muted" style="margin-bottom:10px">${t('app_name')} · ${t('app_sub')}</div>
     <div class="row" style="margin-bottom:12px">
       <label style="flex:1;margin:0">${t('rep_cost')}</label>
@@ -976,10 +979,13 @@ function monthReportHtml(m){
   </div>`;
 }
 function renderReports(){
-  const m = $('#rMonth').value || thisMonth();
+  const from = $('#rFrom').value || thisMonth() + '-01';
+  const to = $('#rTo').value || today();
+  const m = to.slice(0,7);
   const inM = (x, mm) => x.date.startsWith(mm);
-  const pays = db.tx.filter(x => x.type === 'pay' && inM(x, m));
-  const bills = db.tx.filter(x => x.type === 'charge' && inM(x, m));
+  const inR = x => x.date >= from && x.date <= to;
+  const pays = db.tx.filter(x => x.type === 'pay' && inR(x));
+  const bills = db.tx.filter(x => x.type === 'charge' && inR(x));
   const collected = pays.reduce((s,x) => s + x.amt, 0);
   const billed = bills.reduce((s,x) => s + x.amt, 0);
   const ch = {};
@@ -995,7 +1001,7 @@ function renderReports(){
   const max = Math.max(1, ...vals);
 
   $('#repBox').innerHTML = `
-    ${monthReportHtml(m)}
+    ${monthReportHtml(from, to)}
     <div class="stats">
       <div class="stat green"><div class="l">${t('collected_m')}</div><div class="v paid">${fmt(collected)}</div></div>
       <div class="stat"><div class="l">${t('billed_m')}</div><div class="v">${fmt(billed)}</div></div>
@@ -1254,12 +1260,14 @@ $('#cSave').onclick = saveCust;
 $('#cCancel').onclick = () => $('#mCust').classList.remove('open');
 $('#cType').onchange = syncType;
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if(e.target === m) m.classList.remove('open'); });
-$('#rMonth').onchange = renderReports;
+$('#rFrom').onchange = renderReports;
+$('#rTo').onchange = renderReports;
 $('#repBox').onchange = e => {
   if(e.target.id !== 'rCost') return;
-  const m = $('#rMonth').value || thisMonth();
+  const from = $('#rFrom').value || thisMonth() + '-01';
+  const to = $('#rTo').value || today();
   db.costs = db.costs || {};
-  db.costs[m] = num(e.target.value);
+  db.costs[from + '_' + to] = num(e.target.value);
   save();
   renderReports();
 };
@@ -1511,7 +1519,8 @@ $('#btnBio').onclick = async () => {
   renderBio();
 };
 
-$('#rMonth').value = thisMonth();
+$('#rFrom').value = thisMonth() + '-01';
+$('#rTo').value = today();
 applyStatic();
 renderAll();
 show('customers');
