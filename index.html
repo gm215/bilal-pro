@@ -1380,8 +1380,43 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   if(e.target.closest('#btnPdf')) { openRepView(); return; }
   if(e.target.closest('#repBack')) { closeRepView(); return; }
-  if(e.target.closest('#repPrintBtn')) { window.print(); }
+  if(e.target.closest('#repPrintBtn')) { printReport(); }
 });
+/* window.print() ما بيشتغل على بعض التلفونات (ويب-آب). بنفتح التقرير بصفحة لحالها فيها زر طباعة */
+function printReport(){
+  const from = $('#rFrom').value || thisMonth() + '-01';
+  const to = $('#rTo').value || today();
+  const body = monthReportHtml(from, to, true);
+  const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${t('rep_title')} ${from} - ${to}</title>
+<style>
+body{font-family:system-ui,Tahoma,Arial,sans-serif;padding:16px;color:#111;margin:0}
+.card{padding:0}
+h3{margin:0 0 4px}
+.muted{color:#666}
+.rtab{width:100%;border-collapse:collapse;font-size:13px}
+.rtab th,.rtab td{border-bottom:1px solid #ddd;padding:6px 5px;text-align:start;vertical-align:top}
+.rtab tfoot th{border-top:2px solid #111}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;border:1px solid #ddd;border-radius:8px;padding:8px}
+.stat .l{font-size:12px;color:#666}
+.stat .v{font-size:18px;font-weight:700}
+.row{display:flex;gap:8px;align-items:center}
+#printBtn{width:100%;padding:14px;font-size:16px;margin-bottom:12px;background:#2563eb;color:#fff;border:0;border-radius:8px}
+@media print{#printBtn,.noprint{display:none!important}}
+</style></head><body>
+<button id="printBtn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+${body}
+</body></html>`;
+  const url = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'}));
+  const w = window.open(url, '_blank');
+  if(!w){
+    /* إذا المتصفح منع الصفحة الجديدة، نحمّل الملف */
+    const a = document.createElement('a');
+    a.href = url; a.download = 'report-' + from + '-' + to + '.html';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+}
 $('#curInput').onchange = () => { db.currency = $('#curInput').value.trim() || '$'; save(); renderAll(); };
 $('#tplSave').onclick = () => { db.tpl = $('#tplInput').value.trim() || DEFAULT_TPL; save(); toast(t('saved_tpl')); };
 $('#tplReset').onclick = () => { db.tpl = DEFAULT_TPL; save(); renderSettings(); toast(t('restored')); };
