@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#1e40af">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -652,6 +652,7 @@ function renderCustomers(){
             <div class="meta">${esc(planText(r.c))} · ${esc(r.c.phone || t('no_phone'))} · ${lp ? t('last_pay') + ' ' + lp : t('never_paid')}</div>
           </div>
           <div class="end">${balTag(r.b)}</div>
+          <button class="danger small delBtn" data-del="${r.c.id}" aria-label="${t('del_cust')}">🗑️</button>
         </div>`;
       }).join('')
     : `<div class="card muted" style="text-align:center">${t('no_match')}</div>`;
@@ -996,7 +997,18 @@ $('#btnContacts').onclick = async () => {
 };
 
 $('#btnBillAll').onclick = billAll;
-$('#custList').onclick = e => { const el = e.target.closest('.item'); if(el) openDetail(el.dataset.id); };
+$('#custList').onclick = e => {
+  const del = e.target.closest('.delBtn');
+  if(del){
+    /* حذف من القائمة: يطلب تأكيد قبل ما يمسح */
+    e.stopPropagation();
+    curId = del.dataset.del;
+    delCust();
+    return;
+  }
+  const el = e.target.closest('.item');
+  if(el) openDetail(el.dataset.id);
+};
 $('#debtList').onclick = e => {
   const wa = e.target.closest('[data-wa]');
   if(wa){ const c = cust(wa.dataset.wa); if(c){ c.lastSent = today(); save(); setTimeout(renderDebts, 400); } return; }
