@@ -26,6 +26,9 @@ body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:v
 .ai-item span{flex:1;min-width:0}
 .late-tag{display:inline-block;background:#fee2e2;color:#b91c1c;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;margin:8px 0 0}
 .top h1{font-size:19px;direction:ltr;text-align:start}
+.pill-btn{display:inline-block;background:#25d366;color:#fff;border-radius:12px;padding:8px 12px;text-decoration:none;font-size:18px;flex:none}
+.chart .c .pair{display:flex;gap:3px;align-items:flex-end;width:100%;height:100%}
+.chart .c .pair i{width:50%}
 #pullHint{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#1d4ed8;color:#fff;padding:6px 14px;border-radius:0 0 12px 12px;font-size:13px;opacity:0;pointer-events:none;z-index:70;transition:opacity .15s}
 body{background:linear-gradient(180deg,#eef2ff 0%,#f3f5fa 40%)}
 .card{border-radius:18px;box-shadow:0 4px 14px rgba(30,58,138,.07);border:1px solid #e6e9f5}
@@ -182,6 +185,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
         <button id="btnContacts" data-i18n="btn_contacts" style="white-space:nowrap"></button>
       </div>
       <div class="chips" id="chips"></div>
+      <select id="sortSel" style="margin-top:8px"></select>
     </div>
     <div id="custList"></div>
     <button id="btnBillAll" style="width:100%;margin-top:4px" data-i18n="bill_month"></button>
@@ -218,6 +222,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
     <div class="row noprint">
       <button id="btnPrint" data-i18n="print"></button>
       <button id="btnEdit" data-i18n="edit"></button>
+      <button id="btnSusp"></button>
       <button class="danger" id="btnDelCust" data-i18n="del_cust"></button>
     </div>
   </section>
@@ -284,6 +289,11 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
       <h3 style="margin:0 0 4px" data-i18n="fix_title"></h3>
       <p class="muted" data-i18n="fix_hint"></p>
       <button class="primary" id="btnFixOld" data-i18n="fix_btn"></button>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px">🔔 الإشعارات</h3>
+      <p class="muted">تنبيه لما تفتح التطبيق عن وعود الدفع والاشتراكات اللي قربت</p>
+      <button class="primary" id="btnNotif">تفعيل الإشعارات</button>
     </div>
     <div class="card">
       <button class="danger" id="btnReset" data-i18n="reset_btn"></button>
@@ -355,6 +365,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 
 <div class="modal" id="mTx"><div class="box">
   <h3 id="mTxTitle"></h3>
+  <button type="button" id="tLast" class="chip hidden" style="margin-bottom:8px"></button>
   <label data-i18n="amount_req"></label><input id="tAmt" type="number" min="0" step="any">
   <label data-i18n="date"></label><input id="tDate" type="date">
   <div id="tPayOnly">
@@ -400,6 +411,11 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   <div id="repViewBody"></div>
 </div>
 
+<div class="modal" id="mLate"><div class="box">
+  <h3 id="lateTitle"></h3>
+  <div id="lateList"></div>
+  <div class="row" style="margin-top:12px"><button id="lateClose" style="flex:1" class="primary"></button></div>
+</div></div>
 <div id="pullHint">⬇ اسحب للتحديث</div>
 <div class="toast" id="toast"></div>
 
@@ -657,7 +673,7 @@ function lastPay(cid){
 }
 function daysSince(d){ return Math.floor((Date.parse(today()) - Date.parse(d)) / 86400000); }
 function isLate(c, b){
-  if(b <= 0) return false;
+  if(c.suspended || b <= 0) return false;
   const ref = lastPay(c.id) || ymd(c.created);
   return daysSince(ref) > 30;
 }
@@ -774,7 +790,7 @@ $('#prClear').onclick = () => {
 /* ---------- التأخير التلقائي: الزبون عليه مستحقات وآخر دفعة له من أكثر من 12 يوم ---------- */
 const LATE_DAYS = 12;
 function lateInfo(c){
-  if(!(balance(c.id) > 0)) return null;
+  if(c.suspended || !(balance(c.id) > 0)) return null;
   const base = lastPay(c.id) || db.tx.filter(x => x.cid === c.id && x.type === 'charge').map(x => x.date).sort()[0];
   if(!base) return null;
   const d = daysSince(base);
@@ -788,10 +804,10 @@ function renderAiBox(){
   const A = L === 'en'
     ? {title:'Smart assistant', none:'Nothing needs attention now ✅', debts:n=>`${n} customers owe money`, exp:n=>`${n} subscriptions end within 3 days`,
        prom:n=>`${n} promised payments within 5 days`, nophone:n=>`${n} debtors have no phone (WhatsApp not possible)`,
-       nobill:n=>`Monthly billing not run yet (${n} active subscriptions)`, show:'Show debts', bill:'Bill this month', open:'Open', ideasBtn:'Ideas for the app', ideasOpen:'Show', hide:'Hide'}
+       nobill:n=>`Monthly billing not run yet (${n} active subscriptions)`, show:'Show debts', bill:'Bill this month', open:'Open', lateWa:'Send WhatsApp reminders to late customers', backup:'No backup in 30+ days', ideasBtn:'Ideas for the app', ideasOpen:'Show', hide:'Hide'}
     : {title:'المساعد الذكي', none:'ما في شي يحتاج انتباهك الحين ✅', debts:n=>`${n} زبون عليهم مستحقات`, exp:n=>`${n} اشتراك بينتهي خلال 3 أيام`,
        prom:n=>`${n} وعد دفع خلال 5 أيام`, nophone:n=>`${n} من المدينين ما إلهم رقم (واتساب مش ممكن)`,
-       nobill:n=>`تحصيل الاشتراكات هذا الشهر ما انعمل بعد (${n} اشتراك فعّال)`, show:'اعرض المستحقات', bill:'حصّل هذا الشهر', open:'افتح', ideasBtn:'أفكار جديدة للتطبيق', ideasOpen:'اعرض', hide:'إخفاء'};
+       nobill:n=>`تحصيل الاشتراكات هذا الشهر ما انعمل بعد (${n} اشتراك فعّال)`, show:'اعرض المستحقات', bill:'حصّل هذا الشهر', open:'افتح', lateWa:'أرسل تذكير واتساب للمتأخرين', backup:'ما عملت نسخة احتياطية من 30 يوم أو أكثر', ideasBtn:'أفكار جديدة للتطبيق', ideasOpen:'اعرض', hide:'إخفاء'};
   const now = Date.parse(today() + 'T12:00:00');
   const debtors = db.customers.filter(c => balance(c.id) > 0);
   const owedTotal = debtors.reduce((s, c) => s + balance(c.id), 0);
@@ -819,6 +835,10 @@ function renderAiBox(){
     'تقييم الزبون: ⭐ حسب سرعة دفعه ومدة اشتراكه', 'قالب رسالة جاهز لكل حالة: تذكير، تأخير، شكر على الدفع',
     'نقل الزبون لوضع "معلّق" لما يطلب إيقاف الخدمة مؤقتاً', 'مخطط يوضح أكثر 5 زبائن يدفعوا لك بانتظام'
   ];
+  const lateN = debtors.filter(c => lateInfo(c) !== null).length;
+  if(lateN) items.push(`<div class="ai-item"><span>📲 ${A.lateWa}</span><button class="small primary" data-ai="lateWa">${A.open}</button></div>`);
+  const lb = +localStorage.getItem('bilal_last_backup') || 0;
+  if(db.customers.length && Date.now() - lb > 30 * 86400000) items.push(`<div class="ai-item"><span>💾 ${A.backup}</span><button class="small" data-ai="backup">${A.open}</button></div>`);
   const alertCount = items.length;
   items.push(`<div class="ai-item"><span>💡 ${A.ideasBtn}</span><button class="small" data-ai="ideas">${aiIdeasOpen ? A.hide : A.ideasOpen}</button></div>`);
   if(aiIdeasOpen) items.push(`<ol class="ideas">${IDEAS.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`);
@@ -839,9 +859,20 @@ $('#aiBox').onclick = e => {
   else if(a === 'billall') billAll();
   else if(a === 'ideas'){ aiIdeasOpen = !aiIdeasOpen; renderAiBox(); }
   else if(a === 'toggle'){ aiOpen = !aiOpen; renderAiBox(); }
+  else if(a === 'lateWa') openLateWa();
+  else if(a === 'backup') $('#btnExport').click();
   else if(a.startsWith('open:')) openDetail(a.slice(5));
 };
 
+let sortKey = 'due';
+function renderSortSel(){
+  const en = lang === 'en';
+  const opts = [['due', en ? 'Most owed' : 'الأكثر مستحقاً'], ['late', en ? 'Late first' : 'المتأخرين أولاً'], ['name', en ? 'By name' : 'حسب الاسم'], ['sub', en ? 'Newest subscription' : 'أحدث اشتراك']];
+  const el = $('#sortSel');
+  const html = opts.map(([v, l]) => `<option value="${v}" ${v === sortKey ? 'selected' : ''}>${l}</option>`).join('');
+  if(el.dataset.h !== html){ el.innerHTML = html; el.dataset.h = html; }
+}
+$('#sortSel').onchange = e => { sortKey = e.target.value; renderCustomers(); };
 function renderCustomers(){
   renderPromBanner();
   renderAiBox();
@@ -868,8 +899,9 @@ function renderCustomers(){
     `<button class="chip ${filt === k ? 'on' : ''}" data-f="${k}">${labels[k]} (${counts[k]})</button>`).join('');
 
   const q = $('#search').value.trim().toLowerCase();
+  const qd = q.replace(/\D/g, '');
   const pass = r => {
-    if(q && !(r.c.name.toLowerCase().includes(q) || (r.c.phone||'').includes(q))) return false;
+    if(q && !(r.c.name.toLowerCase().includes(q) || (r.c.phone||'').includes(q) || (qd.length >= 3 && (r.c.phone||'').replace(/\D/g, '').endsWith(qd)))) return false;
     if(filt === 'owe') return r.b > 0;
     if(filt === 'paid') return r.b === 0;
     if(filt === 'credit') return r.b < 0;
@@ -877,7 +909,14 @@ function renderCustomers(){
     if(filt === 'soon') return expSoon(r.c);
     return true;
   };
-  const rows = all.filter(pass).sort((a,b) => b.b - a.b || a.c.name.localeCompare(b.c.name));
+  renderSortSel();
+  const SORTS = {
+    due: (a,b) => b.b - a.b || a.c.name.localeCompare(b.c.name),
+    late: (a,b) => (isLate(b.c,b.b)?1:0) - (isLate(a.c,a.b)?1:0) || b.b - a.b,
+    name: (a,b) => a.c.name.localeCompare(b.c.name),
+    sub: (a,b) => (b.c.subDate||'').localeCompare(a.c.subDate||'')
+  };
+  const rows = all.filter(pass).sort(SORTS[sortKey] || SORTS.due);
   $('#custList').innerHTML = rows.length
     ? rows.map(r => {
         const lp = lastPay(r.c.id);
@@ -964,7 +1003,7 @@ function delCust(){
 
 function billAll(){
   const m = thisMonth();
-  const targets = db.customers.filter(c => c.monthly > 0 && c.lastBilled !== m);
+  const targets = db.customers.filter(c => c.monthly > 0 && !c.suspended && c.lastBilled !== m);
   if(!targets.length){
     const unpaid = db.customers.filter(c => c.monthly > 0 && balance(c.id) > 0).length;
     if(unpaid){ toast(t('all_billed', unpaid)); show('debts'); }
@@ -1001,13 +1040,16 @@ function renderDetail(){
         ${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}
       </div>
     </div>
+    ${c.suspended ? `<div class="late-tag" style="background:#e0e7ff;color:#3730a3">⏸ ${lang === 'en' ? 'Paused' : 'معلّق'}</div>` : ''}
     ${lateInfo(c) !== null ? `<div class="late-tag">⚠️ ${t('late_note', lateInfo(c))}</div>` : ''}
+    ${ratingOf(c) ? `<div class="muted" style="margin-top:6px">⭐ ${'★'.repeat(ratingOf(c))}${'☆'.repeat(5 - ratingOf(c))} <span style="font-size:11px">(${lang === 'en' ? 'approximate' : 'تقييم تقريبي حسب الدفع'})</span></div>` : ''}
     <div class="hero ${heroCls}">
       <div class="muted">${b > 0 ? t('due_label') : b < 0 ? t('credit_label') : t('settled')}</div>
       <div class="big ${b > 0 ? 'owe' : 'paid'}">${fmt(Math.abs(b))}</div>
     </div>`;
   /* وعد الدفع يظهر بس للزبون اللي عليه مستحقات */
   $('#promCard').classList.toggle('hidden', !(b > 0));
+  $('#btnSusp').textContent = c.suspended ? (lang === 'en' ? 'Reactivate' : 'إعادة التفعيل') : (lang === 'en' ? 'Pause service' : 'إيقاف مؤقت');
   $('#prDate').value = (c.promise && c.promise.date) || '';
   $('#prNote').value = (c.promise && c.promise.note) || '';
   $('#aWa').disabled = !c.phone;
@@ -1066,6 +1108,9 @@ function openTx(type, amount, note){
   $('#tPayOnly').style.display = type === 'pay' ? 'block' : 'none';
   fillChannels();
   toggleChan();
+  const lp = type === 'pay' ? db.tx.filter(x => x.cid === curId && x.type === 'pay').sort((a,b) => a.date.localeCompare(b.date) || a.ts - b.ts).pop() : null;
+  $('#tLast').classList.toggle('hidden', !lp);
+  if(lp){ $('#tLast').textContent = (lang === 'en' ? 'Last payment: ' : 'آخر دفعة: ') + fmt(lp.amt); $('#tLast').onclick = () => { $('#tAmt').value = lp.amt; }; }
   $('#mTx').classList.add('open');
   setTimeout(() => $('#tAmt').focus(), 50);
 }
@@ -1190,6 +1235,8 @@ function renderReports(){
   const months = [-5,-4,-3,-2,-1,0].map(k => shiftMonth(m, k));
   const vals = months.map(mm => db.tx.filter(x => x.type === 'pay' && inM(x, mm)).reduce((s,x) => s + x.amt, 0));
   const max = Math.max(1, ...vals);
+  const billedVals = months.map(mm => db.tx.filter(x => x.type === 'charge' && x.date.startsWith(mm)).reduce((s,x) => s + x.amt, 0));
+  const max2 = Math.max(1, ...vals, ...billedVals);
 
   $('#repBox').innerHTML = `
     ${monthReportHtml(from, to)}
@@ -1201,9 +1248,10 @@ function renderReports(){
     </div>
     <div class="card">
       <h3 style="margin:0 0 4px">${t('chart6')}</h3>
+      <div class="muted" style="font-size:12px;margin-bottom:6px">🟦 ${lang === 'en' ? 'Collected' : 'المحصّل'} · 🟧 ${lang === 'en' ? 'Billed' : 'المفوتر'}</div>
       <div class="chart">${months.map((mm, i) => `
         <div class="c"><b>${vals[i] ? Math.round(vals[i]).toLocaleString('en-US') : ''}</b>
-        <i style="height:${Math.max(3, vals[i] / max * 100)}%"></i><span>${mm.slice(5)}</span></div>`).join('')}</div>
+        <div class="pair"><i style="height:${Math.max(3, billedVals[i] / max2 * 100)}%;background:linear-gradient(#fcd34d,#f59e0b)"></i><i style="height:${Math.max(3, vals[i] / max2 * 100)}%"></i></div><span>${mm.slice(5)}</span></div>`).join('')}</div>
     </div>
     <div class="card">
       <h3 style="margin:0 0 4px">${t('by_place')}</h3>
@@ -1282,6 +1330,60 @@ $('#btnContacts').onclick = async () => {
 };
 
 $('#btnBillAll').onclick = billAll;
+
+/* ---------- تقييم تقريبي للزبون (1-5 نجوم) ---------- */
+function ratingOf(c){
+  if(c.suspended) return null;
+  let s = 5;
+  if(balance(c.id) > 0) s -= 1;
+  if(lateInfo(c) !== null) s -= 2;
+  if(!db.tx.some(x => x.cid === c.id && x.type === 'pay') && daysSince(ymd(c.created)) > 30) s -= 1;
+  return Math.max(1, Math.min(5, s));
+}
+
+/* ---------- المتأخرين: رسائل واتساب بضغطة ---------- */
+function openLateWa(){
+  const en = lang === 'en';
+  const late = db.customers.filter(c => lateInfo(c) !== null);
+  $('#lateTitle').textContent = (en ? 'Late customers' : 'المتأخرين') + ' (' + late.length + ')';
+  $('#lateClose').textContent = en ? 'Close' : 'إغلاق';
+  $('#lateList').innerHTML = late.length ? late.map(c => {
+    const b = balance(c.id);
+    return `<div class="ai-item"><span><b>${esc(c.name)}</b><br><span class="muted">${fmt(b)} · ${esc(c.phone || t('no_phone'))}</span></span>${c.phone ? `<a class="pill-btn" href="${waLink(c, b, 'late')}" target="_blank" rel="noopener">📲</a>` : ''}</div>`;
+  }).join('') : `<div class="muted">${en ? 'No late customers' : 'ما في متأخرين'}</div>`;
+  $('#mLate').classList.add('open');
+}
+$('#lateClose').onclick = () => $('#mLate').classList.remove('open');
+
+/* ---------- إيقاف مؤقت للاشتراك ---------- */
+$('#btnSusp').onclick = () => {
+  const c = cust(curId);
+  if(!c) return;
+  c.suspended = !c.suspended;
+  save();
+  renderAll();
+  toast(c.suspended ? (lang === 'en' ? 'Service paused' : 'تم إيقاف الاشتراك مؤقتاً') : (lang === 'en' ? 'Service reactivated' : 'تم إعادة التفعيل'));
+};
+
+/* ---------- تذكير النسخة الاحتياطية + الإشعارات ---------- */
+$('#btnExport').addEventListener('click', () => localStorage.setItem('bilal_last_backup', String(Date.now())));
+$('#btnNotif').onclick = async () => {
+  if(!('Notification' in window)){ toast(lang === 'en' ? 'Notifications not supported here' : 'الإشعارات مش مدعومة بهالمتصفح'); return; }
+  const p = await Notification.requestPermission();
+  toast(p === 'granted' ? (lang === 'en' ? 'Notifications on' : 'الإشعارات مفعّلة') : (lang === 'en' ? 'Notifications not allowed' : 'ما انفعّلت الإشعارات'));
+};
+function checkDueNotif(){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  if(localStorage.getItem('bilal_notif_day') === today()) return;
+  const now = Date.parse(today() + 'T12:00:00');
+  const proms = db.customers.filter(c => c.promise && c.promise.date && balance(c.id) > 0 && Math.round((Date.parse(c.promise.date + 'T12:00:00') - now) / 86400000) <= 1);
+  const exp = db.customers.filter(c => { const d = daysLeftFor(c); return d !== null && d >= 0 && d <= 3; });
+  if(!proms.length && !exp.length) return;
+  const body = [proms.length ? proms.length + ' وعد دفع قريب' : '', exp.length ? exp.length + ' اشتراك بينتهي قريباً' : ''].filter(Boolean).join(' · ');
+  new Notification('bilal.com pro', {body, icon: 'icon-192.png'});
+  localStorage.setItem('bilal_notif_day', today());
+}
+setTimeout(checkDueNotif, 4000);
 $('#custList').onclick = e => {
   const fb = e.target.closest('.fullBtn');
   if(fb){ e.stopPropagation(); payFull(fb.dataset.full); return; }
