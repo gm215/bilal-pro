@@ -815,10 +815,10 @@ function renderAiBox(){
   const A = L === 'en'
     ? {title:'Smart assistant', none:'Nothing needs attention now ✅', debts:n=>`${n} customers owe money`, exp:n=>`${n} subscriptions end within 3 days`,
        prom:n=>`${n} promised payments within 5 days`, nophone:n=>`${n} debtors have no phone (WhatsApp not possible)`,
-       nobill:n=>`Monthly billing not run yet (${n} active subscriptions)`, show:'Show debts', bill:'Bill this month', open:'Open', lateWa:'Send WhatsApp reminders to late customers', backup:'No backup in 30+ days', ideasBtn:'Ideas for the app', ideasOpen:'Show', hide:'Hide'}
+       nobill:n=>`Monthly billing not run yet (${n} active subscriptions)`, show:'Show debts', bill:'Bill this month', late:n=>`${n} customers late for more than ${LATE_DAYS} days`, open:'Open', lateWa:'Send WhatsApp reminders to late customers', backup:'No backup in 30+ days', ideasBtn:'Ideas for the app', ideasOpen:'Show', hide:'Hide'}
     : {title:'المساعد الذكي', none:'ما في شي يحتاج انتباهك الحين ✅', debts:n=>`${n} زبون عليهم مستحقات`, exp:n=>`${n} اشتراك بينتهي خلال 3 أيام`,
        prom:n=>`${n} وعد دفع خلال 5 أيام`, nophone:n=>`${n} من المدينين ما إلهم رقم (واتساب مش ممكن)`,
-       nobill:n=>`تحصيل الاشتراكات هذا الشهر ما انعمل بعد (${n} اشتراك فعّال)`, show:'اعرض المستحقات', bill:'حصّل هذا الشهر', open:'افتح', lateWa:'أرسل تذكير واتساب للمتأخرين', backup:'ما عملت نسخة احتياطية من 30 يوم أو أكثر', ideasBtn:'أفكار جديدة للتطبيق', ideasOpen:'اعرض', hide:'إخفاء'};
+       nobill:n=>`تحصيل الاشتراكات هذا الشهر ما انعمل بعد (${n} اشتراك فعّال)`, show:'اعرض المستحقات', bill:'حصّل هذا الشهر', late:n=>`${n} زبون متأخرين أكثر من ${LATE_DAYS} يوم`, open:'افتح', lateWa:'أرسل تذكير واتساب للمتأخرين', backup:'ما عملت نسخة احتياطية من 30 يوم أو أكثر', ideasBtn:'أفكار جديدة للتطبيق', ideasOpen:'اعرض', hide:'إخفاء'};
   const now = Date.parse(today() + 'T12:00:00');
   const debtors = db.customers.filter(c => balance(c.id) > 0);
   const owedTotal = debtors.reduce((s, c) => s + balance(c.id), 0);
