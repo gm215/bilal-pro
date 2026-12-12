@@ -302,6 +302,11 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
       <button class="primary" id="btnFixOld" data-i18n="fix_btn"></button>
     </div>
     <div class="card">
+      <h3 style="margin:0 0 4px">🛟 النسخ التلقائية</h3>
+      <p class="muted">التطبيق بيحفظ نسخة تلقائياً كل يوم على هالجهاز (آخر 5 أيام). إذا ضاعت بياناتك ارجع لوحدة منها.</p>
+      <div id="snapList"></div>
+    </div>
+    <div class="card">
       <h3 style="margin:0 0 4px">🔔 الإشعارات</h3>
       <p class="muted">تنبيه لما تفتح التطبيق عن وعود الدفع والاشتراكات اللي قربت</p>
       <button class="primary" id="btnNotif">تفعيل الإشعارات</button>
@@ -652,7 +657,18 @@ function load(){
   }catch(e){}
   return {customers:[], tx:[], currency:'ل.ل', curMig:true};
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(db)); queuePush(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); snapDaily(); queuePush(); }
+/* نسخة تلقائية محلية: آخر حالة لكل يوم، وتحتفظ بآخر 5 أيام */
+function snapDaily(){
+  try{
+    let arr = JSON.parse(localStorage.getItem('bilal_snaps') || '[]');
+    const d = today(), data = JSON.stringify(db), n = db.customers.length;
+    if(arr.length && arr[arr.length-1].d === d) arr[arr.length-1] = {d, n, data};
+    else arr.push({d, n, data});
+    arr = arr.slice(-5);
+    localStorage.setItem('bilal_snaps', JSON.stringify(arr));
+  }catch(e){}
+}
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function ymd(ts){
   const d = ts ? new Date(ts) : new Date();
@@ -815,10 +831,10 @@ function renderAiBox(){
   const A = L === 'en'
     ? {title:'Smart assistant', none:'Nothing needs attention now ✅', debts:n=>`${n} customers owe money`, exp:n=>`${n} subscriptions end within 3 days`,
        prom:n=>`${n} promised payments within 5 days`, nophone:n=>`${n} debtors have no phone (WhatsApp not possible)`,
-       nobill:n=>`Monthly billing not run yet (${n} active subscriptions)`, show:'Show debts', bill:'Bill this month', late:n=>`${n} customers late for more than ${LATE_DAYS} days`, open:'Open', lateWa:'Send WhatsApp reminders to late customers', backup:'No backup in 30+ days', ideasBtn:'Ideas for the app', ideasOpen:'Show', hide:'Hide'}
+       nobill:n=>`Monthly billing not run yet (${n} active subscriptions)`, show:'Show debts', bill:'Bill this month', late:n=>`${n} customers late for more than ${LATE_DAYS} days`, open:'Open', lateWa:'Send WhatsApp reminders to late customers', backup:'No downloaded backup in 7+ days', ideasBtn:'Ideas for the app', ideasOpen:'Show', hide:'Hide'}
     : {title:'المساعد الذكي', none:'ما في شي يحتاج انتباهك الحين ✅', debts:n=>`${n} زبون عليهم مستحقات`, exp:n=>`${n} اشتراك بينتهي خلال 3 أيام`,
        prom:n=>`${n} وعد دفع خلال 5 أيام`, nophone:n=>`${n} من المدينين ما إلهم رقم (واتساب مش ممكن)`,
-       nobill:n=>`تحصيل الاشتراكات هذا الشهر ما انعمل بعد (${n} اشتراك فعّال)`, show:'اعرض المستحقات', bill:'حصّل هذا الشهر', late:n=>`${n} زبون متأخرين أكثر من ${LATE_DAYS} يوم`, open:'افتح', lateWa:'أرسل تذكير واتساب للمتأخرين', backup:'ما عملت نسخة احتياطية من 30 يوم أو أكثر', ideasBtn:'أفكار جديدة للتطبيق', ideasOpen:'اعرض', hide:'إخفاء'};
+       nobill:n=>`تحصيل الاشتراكات هذا الشهر ما انعمل بعد (${n} اشتراك فعّال)`, show:'اعرض المستحقات', bill:'حصّل هذا الشهر', late:n=>`${n} زبون متأخرين أكثر من ${LATE_DAYS} يوم`, open:'افتح', lateWa:'أرسل تذكير واتساب للمتأخرين', backup:'ما نزّلت نسخة على جهازك من 7 أيام أو أكثر', ideasBtn:'أفكار جديدة للتطبيق', ideasOpen:'اعرض', hide:'إخفاء'};
   const now = Date.parse(today() + 'T12:00:00');
   const debtors = db.customers.filter(c => balance(c.id) > 0);
   const owedTotal = debtors.reduce((s, c) => s + balance(c.id), 0);
@@ -849,7 +865,7 @@ function renderAiBox(){
   const lateN = debtors.filter(c => lateInfo(c) !== null).length;
   if(lateN) items.push(`<div class="ai-item"><span>📲 ${A.lateWa}</span><button class="small primary" data-ai="lateWa">${A.open}</button></div>`);
   const lb = +localStorage.getItem('bilal_last_backup') || 0;
-  if(db.customers.length && Date.now() - lb > 30 * 86400000) items.push(`<div class="ai-item"><span>💾 ${A.backup}</span><button class="small" data-ai="backup">${A.open}</button></div>`);
+  if(db.customers.length && Date.now() - lb > 7 * 86400000) items.push(`<div class="ai-item"><span>💾 ${A.backup}</span><button class="small" data-ai="backup">${A.open}</button></div>`);
   const alertCount = items.length;
   items.push(`<div class="ai-item"><span>💡 ${A.ideasBtn}</span><button class="small" data-ai="ideas">${aiIdeasOpen ? A.hide : A.ideasOpen}</button></div>`);
   if(aiIdeasOpen) items.push(`<ol class="ideas">${IDEAS.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`);
@@ -1278,6 +1294,7 @@ function renderReports(){
 
 /* ---------- الإعدادات ---------- */
 function renderSettings(){
+  renderSnaps();
   $('#curInput').value = db.currency === '$' ? '$' : 'ل.ل';
   $('#tplInput').value = db.tpl || DEFAULT_TPL;
   $('#tplLateInput').value = db.tplLate || DEFAULT_LATE;
@@ -1378,6 +1395,27 @@ $('#btnSusp').onclick = () => {
 
 /* ---------- تذكير النسخة الاحتياطية + الإشعارات ---------- */
 $('#btnExport').addEventListener('click', () => localStorage.setItem('bilal_last_backup', String(Date.now())));
+/* ---------- استرجاع من النسخ التلقائية ---------- */
+function renderSnaps(){
+  const el = document.getElementById('snapList');
+  if(!el) return;
+  const arr = (JSON.parse(localStorage.getItem('bilal_snaps') || '[]')).slice().reverse();
+  el.innerHTML = arr.length ? arr.map(x => `<div class="ai-item"><span><b>${x.d}</b><br><span class="muted">${x.n} زبون</span></span><button class="small" data-snap="${x.d}">استرجاع</button></div>`).join('') : '<div class="muted">ما في نسخ بعد</div>';
+}
+$('#snapList').onclick = e => {
+  const b = e.target.closest('[data-snap]');
+  if(!b) return;
+  const snap = (JSON.parse(localStorage.getItem('bilal_snaps') || '[]')).find(x => x.d === b.dataset.snap);
+  if(!snap) return;
+  if(!confirm('بدك ترجع البيانات لنسخة ' + snap.d + '؟ البيانات الحالية بتنستبدل (بس بحفظ نسخة منها كمان).')) return;
+  localStorage.setItem('bilal_prerestore', JSON.stringify(db));
+  db = JSON.parse(snap.data);
+  save();
+  renderAll();
+  renderSnaps();
+  toast('تم الاسترجاع');
+};
+
 $('#btnNotif').onclick = async () => {
   if(!('Notification' in window)){ toast(lang === 'en' ? 'Notifications not supported here' : 'الإشعارات مش مدعومة بهالمتصفح'); return; }
   const p = await Notification.requestPermission();
