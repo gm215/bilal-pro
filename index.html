@@ -155,6 +155,17 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .auth-box #aLogin{background:linear-gradient(90deg,#4338ca,#0891b2);border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;color:#fff;box-shadow:0 10px 22px rgba(67,56,202,.3);margin-top:14px}
 .auth-box #aReg,.auth-box #aReset{border-radius:14px;background:#f1f5f9;border:0;color:#334155;font-weight:700}
 @media print{header,.top,.bottom,.noprint,.modal,.toast{display:none!important}body{background:#fff;padding:0}.card{box-shadow:none}}
+@media (max-width:480px){
+  input,select,textarea,button{font-size:16px}
+  .act{padding:10px 4px}
+  .act .ic{font-size:20px}
+  .item{padding:12px}
+  .stats{gap:8px}
+  .top h1{font-size:17px}
+}
+body.dark{--bg:#0b1120;--card:#111a2e;--ink:#e2e8f0;--muted:#94a3b8;--line:#1e293b}
+body.dark .modal .box,body.dark .auth-box{background:#111a2e}
+body.dark input,body.dark select,body.dark textarea{background:#0f172a;color:#e2e8f0;border-color:#1e293b}
 </style>
 </head>
 <body>
@@ -232,6 +243,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
     </div>
     <div class="row noprint">
       <button id="btnPrint" data-i18n="print"></button>
+      <button id="btnStmt">📑 كشف حساب PDF</button>
       <button id="btnEdit" data-i18n="edit"></button>
       <button id="btnSusp"></button>
       <button class="danger" id="btnDelCust" data-i18n="del_cust"></button>
@@ -300,6 +312,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
       <h3 style="margin:0 0 4px" data-i18n="fix_title"></h3>
       <p class="muted" data-i18n="fix_hint"></p>
       <button class="primary" id="btnFixOld" data-i18n="fix_btn"></button>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px">🌙 الوضع الداكن</h3>
+      <button id="btnDark"></button>
     </div>
     <div class="card">
       <h3 style="margin:0 0 4px">🖼️ شعار مخصص</h3>
@@ -441,6 +457,17 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   <h3 id="lateTitle"></h3>
   <div id="lateList"></div>
   <div class="row" style="margin-top:12px"><button id="lateClose" style="flex:1" class="primary"></button></div>
+</div></div>
+<div class="modal" id="mRcpt"><div class="box">
+  <h3 id="rcptTitle"></h3>
+  <div id="rcptBody" class="muted"></div>
+  <div class="row" style="margin-top:12px"><a id="rcptLink" class="pill-btn" style="flex:1;text-align:center" href="#" target="_blank" rel="noopener"></a><button id="rcptClose" style="flex:1"></button></div>
+</div></div>
+<div class="modal" id="mBulk"><div class="box">
+  <h3 id="bTitle"></h3>
+  <label id="bDateLbl"></label><input type="date" id="bDate">
+  <div id="bList" style="max-height:52vh;overflow:auto;margin-top:8px"></div>
+  <div class="row" style="margin-top:12px"><button id="bCancel" style="flex:1"></button><button class="primary" id="bSave" style="flex:1"></button></div>
 </div></div>
 <div id="pullHint">⬇ اسحب للتحديث</div>
 <div class="toast" id="toast"></div>
@@ -1175,6 +1202,8 @@ function saveTx(){
   $('#mTx').classList.remove('open');
   renderAll();
   toast(txType === 'pay' ? t('pay_saved') : t('inv_saved'));
+  const pc = cust(curId);
+  if(txType === 'pay' && pc && pc.phone) openRcpt(pc, amt);
 }
 
 /* ---------- المستحقات ---------- */
@@ -1187,7 +1216,8 @@ function renderDebts(){
       <div class="stat red"><div class="l">${t('debt_total')}</div><div class="v owe">${fmt(total)}</div></div>
       <div class="stat green"><div class="l">${t('sent_today')}</div><div class="v">${sent} / ${rows.length}</div></div>
     </div>
-    <div class="muted" style="margin:0 2px 10px">${t('debts_hint')}</div>` +
+    <div class="muted" style="margin:0 2px 10px">${t('debts_hint')}</div>
+    <button class="primary" id="btnBulk" style="width:100%;margin-bottom:10px">💰 ${lang === 'en' ? 'Bulk payments' : 'دفعات جماعية'}</button>` +
     (rows.length
       ? rows.map(r => `<div class="item" data-id="${r.c.id}">
           ${avatar(r.c.name)}
@@ -1450,6 +1480,87 @@ function checkDueNotif(){
 }
 setTimeout(checkDueNotif, 4000);
 
+/* ---------- الوضع الداكن ---------- */
+function applyDark(){
+  const on = localStorage.getItem('bilal_dark') === '1';
+  document.body.classList.toggle('dark', on);
+  const b = document.getElementById('btnDark');
+  if(b) b.textContent = on ? (lang === 'en' ? 'Switch to light' : 'رجّع الوضع الفاتح') : (lang === 'en' ? 'Switch to dark' : 'فعّل الوضع الداكن');
+}
+$('#btnDark').onclick = () => { localStorage.setItem('bilal_dark', localStorage.getItem('bilal_dark') === '1' ? '0' : '1'); applyDark(); };
+
+/* ---------- إيصال دفع بالواتساب ---------- */
+function receiptLink(c, amt, bal){
+  const msg = `مرحبا ${c.name}، استلمنا منك ${fmt(amt)}. رصيدك المتبقي: ${fmt(Math.max(0, bal))}. شكراً لك 🙏`;
+  return `https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(msg)}`;
+}
+function openRcpt(c, amt){
+  const en = lang === 'en';
+  const bal = balance(c.id);
+  $('#rcptTitle').textContent = en ? 'Payment saved' : 'تم تسجيل الدفعة';
+  $('#rcptBody').textContent = (en ? 'Send a receipt to ' : 'بدك ترسل إيصال لـ ') + c.name + '?';
+  $('#rcptClose').textContent = en ? 'No' : 'لا';
+  const a = $('#rcptLink');
+  a.textContent = en ? 'Send on WhatsApp' : 'أرسل بالواتساب';
+  a.href = receiptLink(c, amt, bal);
+  a.onclick = () => $('#mRcpt').classList.remove('open');
+  $('#rcptClose').onclick = () => $('#mRcpt').classList.remove('open');
+  $('#mRcpt').classList.add('open');
+}
+
+/* ---------- دفعات جماعية ---------- */
+function openBulk(){
+  const en = lang === 'en';
+  const rows = db.customers.map(c => ({c, b: balance(c.id)})).filter(r => r.b > 0).sort((a,b) => b.b - a.b);
+  $('#bTitle').textContent = en ? 'Bulk payments' : 'دفعات جماعية';
+  $('#bDateLbl').textContent = en ? 'Date' : 'التاريخ';
+  $('#bDate').value = today();
+  $('#bCancel').textContent = en ? 'Cancel' : 'إلغاء';
+  $('#bSave').textContent = en ? 'Save' : 'حفظ';
+  $('#bList').innerHTML = rows.length ? rows.map(r => `<div class="ai-item" style="align-items:center"><span><b>${esc(r.c.name)}</b><br><span class="muted">${en ? 'Owes' : 'عليه'} ${fmt(r.b)}</span></span><input type="number" min="0" step="any" inputmode="decimal" data-bcid="${r.c.id}" data-max="${r.b}" placeholder="0" style="width:120px;margin:0"></div>`).join('') : `<div class="muted">${en ? 'No debts' : 'ما في مستحقات'}</div>`;
+  $('#mBulk').classList.add('open');
+}
+$('#bCancel').onclick = () => $('#mBulk').classList.remove('open');
+$('#bSave').onclick = () => {
+  const date = $('#bDate').value || today();
+  let n = 0, total = 0;
+  document.querySelectorAll('#bList [data-bcid]').forEach(inp => {
+    const v = Math.min(num(inp.value), +inp.dataset.max);
+    if(!(v > 0)) return;
+    db.tx.push({id: uid(), cid: inp.dataset.bcid, type: 'pay', amt: v, date, note: '', ts: Date.now(), method: 'كاش', channel: 'كاش'});
+    n++; total += v;
+  });
+  if(!n){ toast(lang === 'en' ? 'Enter at least one amount' : 'ادخل مبلغ واحد على الأقل'); return; }
+  save();
+  $('#mBulk').classList.remove('open');
+  renderAll();
+  toast((lang === 'en' ? 'Saved payments: ' : 'تم تسجيل ') + n + (lang === 'en' ? '' : ' دفعة') + ' · ' + fmt(total));
+};
+
+/* ---------- كشف حساب PDF للزبون ---------- */
+function statementHtml(c){
+  const rows = db.tx.filter(x => x.cid === c.id).sort((a,b) => a.date.localeCompare(b.date) || a.ts - b.ts);
+  let bal = 0;
+  const body = rows.map(x => {
+    if(x.type === 'charge') bal += x.amt; else bal -= x.amt;
+    return `<tr><td>${x.date}</td><td>${esc(x.note || (x.type === 'charge' ? 'فاتورة' : 'دفعة'))}</td><td>${x.type === 'charge' ? fmt(x.amt) : ''}</td><td>${x.type === 'pay' ? fmt(x.amt) : ''}</td><td>${fmt(bal)}</td></tr>`;
+  }).join('');
+  return `<div dir="rtl"><h2>كشف حساب: ${esc(c.name)}</h2><div class="muted">بتاريخ ${today()} · الرصيد الحالي: ${fmt(balance(c.id))}</div>
+  <table class="rtab"><thead><tr><th>التاريخ</th><th>البيان</th><th>مفوتر</th><th>مدفوع</th><th>الرصيد</th></tr></thead><tbody>${body || '<tr><td colspan="5">لا يوجد حركات</td></tr>'}</tbody></table></div>`;
+}
+async function saveStatement(c){
+  try{
+    const jpg = await reportToJpeg(statementHtml(c));
+    const url = URL.createObjectURL(buildPdf(jpg));
+    const a = document.createElement('a');
+    a.href = url; a.download = `statement-${c.id}-${today()}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast(lang === 'en' ? 'Statement created' : 'تم إنشاء كشف الحساب');
+  }catch(e){ toast(lang === 'en' ? 'Could not create PDF' : 'تعذّر إنشاء PDF'); }
+}
+$('#btnStmt').onclick = () => { const c = cust(curId); if(c) saveStatement(c); };
+
 /* ---------- شعار مخصص (محفوظ على هالجهاز بس) ---------- */
 function applyLogo(){
   const u = localStorage.getItem('bilal_logo');
@@ -1509,6 +1620,7 @@ $('#bgFile').onchange = e => {
 $('#bgReset').onclick = () => { localStorage.removeItem('bilal_bg'); applyBg(); toast('تم مسح الخلفية'); };
 applyLogo();
 applyBg();
+applyDark();
 $('#custList').onclick = e => {
   const fb = e.target.closest('.fullBtn');
   if(fb){ e.stopPropagation(); payFull(fb.dataset.full); return; }
@@ -1603,6 +1715,7 @@ startWeather();
 /* الطقس يتحدّث لحاله كل 10 دقايق */
 setInterval(startWeather, 600000);
 $('#debtList').onclick = e => {
+  if(e.target.closest('#btnBulk')){ openBulk(); return; }
   const wa = e.target.closest('[data-wa]');
   if(wa){ const c = cust(wa.dataset.wa); if(c){ c.lastSent = today(); save(); setTimeout(renderDebts, 400); } return; }
   const cp = e.target.closest('[data-copy]');
