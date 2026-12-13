@@ -302,6 +302,12 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
       <button class="primary" id="btnFixOld" data-i18n="fix_btn"></button>
     </div>
     <div class="card">
+      <h3 style="margin:0 0 4px">🖼️ شعار مخصص</h3>
+      <p class="muted">اختار صورة من جهازك. تنحفظ على هالجهاز بس، ما تنرفع على الإنترنت.</p>
+      <input type="file" id="logoFile" accept="image/*">
+      <button class="small" id="logoReset" style="margin-top:8px">رجّع الشعار الأصلي</button>
+    </div>
+    <div class="card">
       <h3 style="margin:0 0 4px">🛟 النسخ التلقائية</h3>
       <p class="muted">التطبيق بيحفظ نسخة تلقائياً كل يوم على هالجهاز (آخر 5 أيام). إذا ضاعت بياناتك ارجع لوحدة منها.</p>
       <div id="snapList"></div>
@@ -1439,6 +1445,37 @@ function checkDueNotif(){
   localStorage.setItem('bilal_notif_day', today());
 }
 setTimeout(checkDueNotif, 4000);
+
+/* ---------- شعار مخصص (محفوظ على هالجهاز بس) ---------- */
+function applyLogo(){
+  const u = localStorage.getItem('bilal_logo');
+  if(!u) return;
+  document.querySelectorAll('.logo').forEach(el => { el.innerHTML = `<img src="${u}" alt="" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">`; });
+}
+$('#logoFile').onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const x = c.getContext('2d');
+      const sz = Math.min(im.width, im.height);
+      x.drawImage(im, (im.width - sz) / 2, (im.height - sz) / 2, sz, sz, 0, 0, 256, 256);
+      try{
+        localStorage.setItem('bilal_logo', c.toDataURL('image/jpeg', 0.85));
+        applyLogo();
+        toast('تم تغيير الشعار');
+      }catch(err){ toast('تعذّر الحفظ'); }
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+};
+$('#logoReset').onclick = () => { localStorage.removeItem('bilal_logo'); location.reload(); };
+applyLogo();
 $('#custList').onclick = e => {
   const fb = e.target.closest('.fullBtn');
   if(fb){ e.stopPropagation(); payFull(fb.dataset.full); return; }
