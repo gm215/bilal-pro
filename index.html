@@ -203,13 +203,13 @@ body.dark input,body.dark select,body.dark textarea{background:#0f172a;color:#e2
     <div class="card" style="padding:10px 12px">
       <div class="row" style="flex-wrap:nowrap">
         <input id="search" data-i18n-ph="search_ph">
-        <button class="primary" id="btnNewCust" data-i18n="btn_new"></button>
         <button id="btnContacts" data-i18n="btn_contacts" style="white-space:nowrap"></button>
       </div>
       <div class="chips" id="chips"></div>
       <select id="sortSel" style="margin-top:8px"></select>
     </div>
     <div id="custList"></div>
+    <button class="primary" id="btnNewCust" style="width:100%;margin-top:6px" data-i18n="btn_new"></button>
     <button id="btnBillAll" style="width:100%;margin-top:4px" data-i18n="bill_month"></button>
   </section>
 
@@ -529,7 +529,7 @@ ar: {
   app_name:'الثمن للألفا يوتشير', app_sub:'محاسبة خدمة الإنترنت', version:'الإصدار',
   tab_customers:'الزبائن', tab_debts:'المستحقات', tab_reports:'التقارير', tab_settings:'الإعدادات',
   search_ph:'ابحث بالاسم أو الرقم', btn_new:'+ زبون', btn_contacts:'📇 من الجهات', contacts_title:'استيراد من جهات الاتصال',
-  f_all:'الكل', f_owe:'عليه', f_paid:'مسدد', f_credit:'له رصيد', f_late:'متأخر',
+  f_all:'الكل', f_owe:'ديون', f_paid:'مسدد',
   s_customers:'عدد الزبائن', s_owing:'عليهم مستحقات', s_due:'إجمالي المستحقات', s_collected:'محصّل هذا الشهر',
   no_match:'لا يوجد زبائن بهذا الفلتر.', bill_month:'🧾 تحصيل اشتراكات هذا الشهر',
   back:'رجوع', act_pay:'تسجيل دفعة', act_quick:'دفع الاشتراك', act_quick_done:'اشتراك هذا الشهر مدفوع', act_charge:'شراء جديد', act_wa:'تذكير واتساب', act_report:'تقرير واتساب',
@@ -592,7 +592,7 @@ en: {
   app_name:'Al Thaman Alpha Yochir', app_sub:'Internet service accounting', version:'Version',
   tab_customers:'Customers', tab_debts:'Dues', tab_reports:'Reports', tab_settings:'Settings',
   search_ph:'Search by name or number', btn_new:'+ Customer', btn_contacts:'📇 From contacts', contacts_title:'Import from contacts',
-  f_all:'All', f_owe:'Owing', f_paid:'Settled', f_credit:'Credit', f_late:'Late',
+  f_all:'All', f_owe:'Debts', f_paid:'Settled', f_credit:'Credit', f_late:'Late',
   s_customers:'Customers', s_owing:'Owing', s_due:'Total due', s_collected:'Collected this month',
   no_match:'No customers match this filter.', bill_month:'🧾 Bill this month\'s subscriptions',
   back:'Back', act_pay:'Record payment', act_quick:'Pay subscription', act_quick_done:'Paid for this month', act_charge:'New purchase', act_wa:'WhatsApp reminder', act_report:'WhatsApp report',
@@ -966,7 +966,8 @@ function renderCustomers(){
     <div class="stat red"><div class="l">${t('s_due')}</div><div class="v owe">${fmt(owing.reduce((s,r) => s + r.b, 0))}</div></div>
     <div class="stat green"><div class="l">${t('s_collected')}</div><div class="v paid">${fmt(collected)}</div></div>`;
 
-  const labels = {all:t('f_all'), owe:t('f_owe'), paid:t('f_paid'), credit:t('f_credit'), late:t('f_late'), soon:t('f_soon')};
+  const labels = {all:t('f_all'), owe:t('f_owe'), paid:t('f_paid')};
+  if(!labels[filt]) filt = 'all';
   const counts = {
     all: all.length,
     owe: owing.length,
