@@ -264,6 +264,11 @@ body.dark input,body.dark select,body.dark textarea{background:#0f172a;color:#e2
       </div>
     </div>
     <div id="repBox"></div>
+    <div class="card">
+      <h3 style="margin:0 0 6px">📊 تقرير السنة</h3>
+      <input type="number" id="yrInp" min="2000" max="2100" inputmode="numeric">
+      <div id="yrOut" style="margin-top:10px"></div>
+    </div>
   </section>
 
   <!-- الإعدادات -->
@@ -305,6 +310,7 @@ body.dark input,body.dark select,body.dark textarea{background:#0f172a;color:#e2
         <button class="primary" id="btnExport" data-i18n="export"></button>
         <button id="btnImportFile" data-i18n="import"></button>
         <button id="btnCsv" data-i18n="csv_btn"></button>
+        <button id="btnXls">📗 تصدير Excel</button>
       </div>
       <input type="file" id="impFile" accept="application/json" style="display:none">
     </div>
@@ -694,7 +700,13 @@ function load(){
   }catch(e){}
   return {customers:[], tx:[], currency:'ل.ل', curMig:true};
 }
-function save(){ const j = JSON.stringify(db); localStorage.setItem(KEY, j); snapDaily(j); queuePush(); }
+function nextCode(){
+  const mx = db.customers.reduce((m, c) => Math.max(m, +c.code || 0), 0);
+  return String(mx + 1).padStart(3, '0');
+}
+function save(){
+  db.customers.forEach(c => { if(!c.code) c.code = nextCode(); });
+  const j = JSON.stringify(db); localStorage.setItem(KEY, j); snapDaily(j); queuePush(); }
 /* نسخة تلقائية محلية: آخر حالة لكل يوم، وتحتفظ بآخر 5 أيام */
 function snapDaily(j){
   try{
@@ -781,7 +793,7 @@ function daysLeftFor(c){
 }
 function expSoon(c){
   const d = daysLeftFor(c);
-  return d !== null && d >= 0 && d <= 3;
+  return d !== null && d >= 0 && d <= 7;
 }
 function expiryLine(c){
   if(c.planType !== 'days' || !c.subDate) return '';
@@ -810,7 +822,7 @@ function show(v){
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
   if(v === 'customers') renderCustomers();
   if(v === 'debts') renderDebts();
-  if(v === 'reports') renderReports();
+  if(v === 'reports'){ if(!$('#yrInp').value) $('#yrInp').value = today().slice(0,4); renderReports(); renderYear(); }
   if(v === 'settings') renderSettings();
   if(v === 'detail') renderDetail();
   window.scrollTo(0,0);
@@ -870,10 +882,10 @@ let aiOpen = false;
 function renderAiBox(){
   const L = lang === 'en' ? 'en' : 'ar';
   const A = L === 'en'
-    ? {title:'Smart assistant', none:'Nothing needs attention now ✅', debts:n=>`${n} customers owe money`, exp:n=>`${n} subscriptions end within 3 days`,
+    ? {title:'Smart assistant', none:'Nothing needs attention now ✅', debts:n=>`${n} customers owe money`, exp:n=>`${n} subscriptions end within 7 days`,
        prom:n=>`${n} promised payments within 5 days`, nophone:n=>`${n} debtors have no phone (WhatsApp not possible)`,
        nobill:n=>`Monthly billing not run yet (${n} active subscriptions)`, show:'Show debts', bill:'Bill this month', late:n=>`${n} customers late for more than ${LATE_DAYS} days`, open:'Open', lateWa:'Send WhatsApp reminders to late customers', backup:'No downloaded backup in 7+ days', ideasBtn:'Ideas for the app', ideasOpen:'Show', hide:'Hide'}
-    : {title:'المساعد الذكي', none:'ما في شي يحتاج انتباهك الحين ✅', debts:n=>`${n} زبون عليهم مستحقات`, exp:n=>`${n} اشتراك بينتهي خلال 3 أيام`,
+    : {title:'المساعد الذكي', none:'ما في شي يحتاج انتباهك الحين ✅', debts:n=>`${n} زبون عليهم مستحقات`, exp:n=>`${n} اشتراك بينتهي خلال 7 أيام`,
        prom:n=>`${n} وعد دفع خلال 5 أيام`, nophone:n=>`${n} من المدينين ما إلهم رقم (واتساب مش ممكن)`,
        nobill:n=>`تحصيل الاشتراكات هذا الشهر ما انعمل بعد (${n} اشتراك فعّال)`, show:'اعرض المستحقات', bill:'حصّل هذا الشهر', late:n=>`${n} زبون متأخرين أكثر من ${LATE_DAYS} يوم`, open:'افتح', lateWa:'أرسل تذكير واتساب للمتأخرين', backup:'ما نزّلت نسخة على جهازك من 7 أيام أو أكثر', ideasBtn:'أفكار جديدة للتطبيق', ideasOpen:'اعرض', hide:'إخفاء'};
   const now = Date.parse(today() + 'T12:00:00');
@@ -969,7 +981,7 @@ function renderCustomers(){
   const q = $('#search').value.trim().toLowerCase();
   const qd = q.replace(/\D/g, '');
   const pass = r => {
-    if(q && !(r.c.name.toLowerCase().includes(q) || (r.c.phone||'').includes(q) || (qd.length >= 3 && (r.c.phone||'').replace(/\D/g, '').endsWith(qd)))) return false;
+    if(q && !(r.c.name.toLowerCase().includes(q) || (r.c.phone||'').includes(q) || (qd.length >= 3 && (r.c.phone||'').replace(/\D/g, '').endsWith(qd)) || (qd.length && qd.length <= 3 && r.c.code && +r.c.code === +qd))) return false;
     if(filt === 'owe') return r.b > 0;
     if(filt === 'paid') return r.b === 0;
     if(filt === 'credit') return r.b < 0;
@@ -991,7 +1003,7 @@ function renderCustomers(){
         return `<div class="item" data-id="${r.c.id}">
           ${avatar(r.c.name)}
           <div class="main">
-            <div class="name">${esc(r.c.name)} ${isLate(r.c, r.b) ? `<span class="pill late">${t('late_pill')}</span>` : ''}</div>
+            <div class="name">${esc(r.c.name)} <span class="muted" style="font-size:12px">#${r.c.code || ''}</span> ${isLate(r.c, r.b) ? `<span class="pill late">${t('late_pill')}</span>` : ''}</div>
             <div class="meta">${esc(planText(r.c))} · ${esc(r.c.phone || t('no_phone'))} · ${lp ? t('last_pay') + ' ' + lp : t('never_paid')}</div>
           </div>
           <div class="end">${balTag(r.b)}</div>
@@ -1097,6 +1109,7 @@ function renderDetail(){
   const b = balance(c.id);
   const heroCls = b > 0 ? 'due' : b < 0 ? 'cred' : 'ok';
   $('#detHead').innerHTML = `
+    <div class="muted" style="font-size:12px">كود الزبون #${c.code || ''}</div>
     <div class="row" style="flex-wrap:nowrap;gap:12px">
       ${avatar(c.name, 56)}
       <div style="flex:1;min-width:0">
@@ -1285,6 +1298,26 @@ function monthReportHtml(from, to, inView){
     ${inView ? '' : `<button class="primary noprint" id="btnPdf" style="width:100%">${t('rep_pdf')}</button>`}
   </div>`;
 }
+function renderYear(){
+  const y = +($('#yrInp').value) || +today().slice(0,4);
+  const pre = y + '-';
+  const billed = Array(12).fill(0), coll = Array(12).fill(0);
+  const byC = {};
+  db.tx.forEach(x => {
+    if(!x.date.startsWith(pre)) return;
+    const mi = +x.date.slice(5,7) - 1;
+    if(x.type === 'charge') billed[mi] += x.amt; else { coll[mi] += x.amt; byC[x.cid] = (byC[x.cid] || 0) + x.amt; }
+  });
+  const tB = billed.reduce((a,b) => a+b, 0), tC = coll.reduce((a,b) => a+b, 0);
+  const top = Object.entries(byC).sort((a,b) => b[1] - a[1]).slice(0,5);
+  $('#yrOut').innerHTML = `
+    <table class="rtab"><thead><tr><th>الشهر</th><th>مفوتر</th><th>محصّل</th></tr></thead><tbody>
+    ${billed.map((b,i) => `<tr><td>${i+1}</td><td>${fmt(b)}</td><td>${fmt(coll[i])}</td></tr>`).join('')}
+    <tr><td><b>المجموع</b></td><td><b>${fmt(tB)}</b></td><td><b>${fmt(tC)}</b></td></tr></tbody></table>
+    <div class="muted" style="margin-top:10px">أكثر 5 زبائن دفعوا بالسنة:</div>
+    ${top.length ? top.map(([id, v]) => `<div class="ai-item"><span>${esc(cust(id) ? cust(id).name : '—')}</span><b>${fmt(v)}</b></div>`).join('') : '<div class="muted">ما في دفعات بهالسنة</div>'}`;
+}
+$('#yrInp').onchange = renderYear;
 function renderReports(){
   const from = $('#rFrom').value || thisMonth() + '-01';
   const to = $('#rTo').value || today();
@@ -1472,13 +1505,20 @@ function checkDueNotif(){
   if(localStorage.getItem('bilal_notif_day') === today()) return;
   const now = Date.parse(today() + 'T12:00:00');
   const proms = db.customers.filter(c => c.promise && c.promise.date && balance(c.id) > 0 && Math.round((Date.parse(c.promise.date + 'T12:00:00') - now) / 86400000) <= 1);
-  const exp = db.customers.filter(c => { const d = daysLeftFor(c); return d !== null && d >= 0 && d <= 3; });
+  const exp = db.customers.filter(c => { const d = daysLeftFor(c); return d !== null && d >= 0 && d <= 7; });
   if(!proms.length && !exp.length) return;
   const body = [proms.length ? proms.length + ' وعد دفع قريب' : '', exp.length ? exp.length + ' اشتراك بينتهي قريباً' : ''].filter(Boolean).join(' · ');
   new Notification('الثمن للألفا يوتشير', {body, icon: 'icon-192.png'});
   localStorage.setItem('bilal_notif_day', today());
 }
 setTimeout(checkDueNotif, 4000);
+/* تذكير تلقائي: أول ما تفتح التطبيق باليوم، إذا في متأخرين، تنفتح قائمتهم برسائل جاهزة */
+setTimeout(() => {
+  if(localStorage.getItem('bilal_auto_late') === today()) return;
+  if(!db.customers.some(c => lateInfo(c) !== null)) return;
+  localStorage.setItem('bilal_auto_late', today());
+  if(view === 'customers') openLateWa();
+}, 6000);
 
 /* ---------- الوضع الداكن ---------- */
 function applyDark(){
@@ -2025,6 +2065,19 @@ $('#btnCsv').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
   a.download = 'bilal-pro-' + today() + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#btnXls').onclick = () => {
+  const esc2 = v => String(v ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  const cr = db.customers.map(c => `<tr><td>${esc2(c.code)}</td><td>${esc2(c.name)}</td><td>${esc2(c.phone)}</td><td>${esc2(planText(c))}</td><td>${c.monthly || 0}</td><td>${balance(c.id)}</td><td>${esc2(lastPay(c.id) || '')}</td></tr>`).join('');
+  const tr = db.tx.slice().sort((a,b) => a.date.localeCompare(b.date)).map(x => { const c = cust(x.cid); return `<tr><td>${x.date}</td><td>${esc2(c ? c.name : '')}</td><td>${x.type === 'charge' ? 'فاتورة' : 'دفعة'}</td><td>${x.amt}</td><td>${esc2(x.note || '')}</td></tr>`; }).join('');
+  const html = `<html><head><meta charset="utf-8"></head><body>
+    <table border="1"><tr><th>الكود</th><th>الاسم</th><th>الهاتف</th><th>الاشتراك</th><th>الشهري</th><th>الرصيد</th><th>آخر دفعة</th></tr>${cr}</table>
+    <br><table border="1"><tr><th>التاريخ</th><th>الزبون</th><th>النوع</th><th>المبلغ</th><th>ملاحظة</th></tr>${tr}</table></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + html], {type:'application/vnd.ms-excel;charset=utf-8'}));
+  a.download = 'bilal-pro-' + today() + '.xls';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
