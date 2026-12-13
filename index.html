@@ -657,14 +657,18 @@ function load(){
   }catch(e){}
   return {customers:[], tx:[], currency:'ل.ل', curMig:true};
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(db)); snapDaily(); queuePush(); }
+function save(){ const j = JSON.stringify(db); localStorage.setItem(KEY, j); snapDaily(j); queuePush(); }
 /* نسخة تلقائية محلية: آخر حالة لكل يوم، وتحتفظ بآخر 5 أيام */
-function snapDaily(){
+function snapDaily(j){
   try{
+    const d = today();
     let arr = JSON.parse(localStorage.getItem('bilal_snaps') || '[]');
-    const d = today(), data = JSON.stringify(db), n = db.customers.length;
-    if(arr.length && arr[arr.length-1].d === d) arr[arr.length-1] = {d, n, data};
-    else arr.push({d, n, data});
+    const same = arr.length && arr[arr.length-1].d === d;
+    if(same && Date.now() - (+localStorage.getItem('bilal_snap_t') || 0) < 180000) return;
+    localStorage.setItem('bilal_snap_t', String(Date.now()));
+    const n = db.customers.length;
+    if(same) arr[arr.length-1] = {d, n, data: j};
+    else arr.push({d, n, data: j});
     arr = arr.slice(-5);
     localStorage.setItem('bilal_snaps', JSON.stringify(arr));
   }catch(e){}
@@ -1303,10 +1307,12 @@ function renderSettings(){
 /* ---------- عام ---------- */
 function renderAll(){
   $('#todayLbl').textContent = today();
-  renderCustomers();
-  renderDebts();
-  renderReports();
-  if(!$('#v-detail').classList.contains('hidden')) renderDetail();
+  /* نرسم بس الشاشة الظاهرة؛ show() بيرسم أي شاشة لما تفتحها */
+  const vis = v => !$('#v-'+v).classList.contains('hidden');
+  if(vis('customers')) renderCustomers();
+  if(vis('debts')) renderDebts();
+  if(vis('reports')) renderReports();
+  if(vis('detail')) renderDetail();
 }
 
 /* ---------- الأحداث ---------- */
